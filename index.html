@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShiftCraft - 飲食店シフト作成＆人件費率シミュレーター</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: #eff6ff;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --success-border: #bbf7d0;
+    --info: #0284c7;
+    --info-bg: #f0f9ff;
+    --info-border: #bae6fd;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --sat-bg: #eff6ff;
+    --sun-bg: #fef2f2;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.03em;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; }
+  .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Buttons & Controls */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: #fee2e2; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-xs { padding: 2px 6px; font-size: 10px; border-radius: 5px; }
+
+  .toggle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-wrap input { accent-color: var(--primary); cursor: pointer; }
+
+  /* Tabs */
+  .tabs-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 11px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 16px 18px 40px;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & KPI */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+  .kpi-value { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .kpi-danger { color: var(--danger); }
+  .kpi-success { color: var(--success); }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .seg-control {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* Shift Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  table.shift-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+  }
+  table.shift-table th,
+  table.shift-table td {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.shift-table th:last-child,
+  table.shift-table td:last-child { border-right: none; }
+  table.shift-table tr:last-child td { border-bottom: none; }
+
+  /* Sticky Left Column */
+  .sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: var(--surface);
+    border-right: 2px solid var(--border-strong) !important;
+    min-width: 195px;
+    max-width: 220px;
+    text-align: left !important;
+  }
+  thead .sticky-col {
+    z-index: 20;
+    background: var(--surface-2);
+  }
+  tfoot .sticky-col {
+    z-index: 15;
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+
+  .day-col { min-width: 96px; }
+  .col-sat { background: var(--sat-bg) !important; }
+  .col-sun { background: var(--sun-bg) !important; }
+
+  .memo-input {
+    width: 100%;
+    border: 1px dashed transparent;
+    background: transparent;
+    font-size: 10.5px;
+    text-align: center;
+    padding: 2px 3px;
+    border-radius: 4px;
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .memo-input:hover, .memo-input:focus {
+    border-color: var(--border-strong);
+    background: #fff;
+    outline: none;
+  }
+  .sales-input {
+    width: 78px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 11px;
+    text-align: right;
+    font-weight: 600;
+    background: #fff;
+  }
+
+  .date-header-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    color: inherit;
+    padding: 2px 6px;
+    border-radius: 5px;
+    transition: background 0.15s;
+  }
+  .date-header-btn:hover { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
+
+  /* Staff cell layout */
+  .staff-cell-inner {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 0 2px;
+    user-select: none;
+  }
+  .drag-handle:active { cursor: grabbing; }
+  .pos-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .staff-name-wrap {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .staff-name-text {
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .emp-badge {
+    margin-left: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #1e293b;
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .sort-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-left: auto;
+  }
+  .sort-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 8px;
+    line-height: 1;
+    padding: 1px 3px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .sort-btn:hover { background: var(--primary-light); color: var(--primary); }
+
+  /* Shift Cell */
+  .shift-cell {
+    cursor: pointer;
+    transition: background 0.12s;
+    height: 52px;
+    position: relative;
+  }
+  .shift-cell:hover { background: var(--primary-light) !important; }
+  .shift-time {
+    font-weight: 700;
+    font-size: 11.5px;
+    color: var(--text);
+  }
+  .shift-hours {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .shift-req-hint {
+    font-size: 10px;
+    color: var(--info);
+    background: var(--info-bg);
+    border-radius: 4px;
+    padding: 1px 4px;
+    display: inline-block;
+    margin-top: 2px;
+  }
+  .shift-req-off {
+    font-size: 10px;
+    color: var(--danger);
+    background: var(--danger-bg);
+    border-radius: 4px;
+    padding: 1px 4px;
+    display: inline-block;
+  }
+
+  /* Footer Plus/Minus Row */
+  .pm-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .pm-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 2px;
+    border-radius: 4px;
+    line-height: 1.15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+  }
+  .pm-badge:hover { transform: scale(1.04); }
+  .pm-sub-lbl {
+    font-size: 8.5px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .pm-ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .pm-over { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+  .pm-ng { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+  /* Labor Cost Row */
+  .cost-val { font-weight: 700; font-size: 11px; }
+  .rate-bad { color: var(--danger); font-weight: 800; }
+  .rate-good { color: var(--success); font-weight: 700; }
+
+  /* Distribute Mode */
+  body.distribute-mode .hide-in-dist { display: none !important; }
+
+  /* Dragging state */
+  tr.dragging { opacity: 0.45; background: var(--primary-light); }
+  tr.drag-over td { border-top: 2px solid var(--primary) !important; }
+
+  /* Timeline / Gantt */
+  .gantt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .gantt-table th, .gantt-table td {
+    border: 1px solid var(--border);
+    padding: 4px 2px;
+    text-align: center;
+  }
+  .gantt-table th { background: var(--surface-2); font-weight: 700; }
+  .gantt-name { text-align: left !important; padding: 4px 8px !important; white-space: nowrap; min-width: 150px; }
+  .gantt-bar-on { background: #3b82f6; color: #fff; font-weight: 700; }
+  .gantt-bar-late { background: #6366f1; color: #fff; font-weight: 700; }
+
+  /* Staffing Check Cell */
+  .diff-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-top: 2px;
+  }
+  .diff-ng { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+  .diff-ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+  .diff-over { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+
+  /* Forms & Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .form-control {
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .form-control:focus { outline: none; border-color: var(--primary); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    padding: 18px;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 15px; font-weight: 800; }
+  .preset-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .preset-chip {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-chip:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+  /* Simple Data Table */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid var(--border);
+    padding: 7px 9px;
+    text-align: left;
+  }
+  table.data-table th { background: var(--surface-2); font-weight: 700; }
+  .num { text-align: right !important; font-variant-numeric: tabular-nums; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Print */
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    header, .tabs-bar, .no-print, .sort-btns, .drag-handle { display: none !important; }
+    body { background: #fff; font-size: 10px; }
+    main { padding: 0; max-width: none; }
+    .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+    .table-wrap { overflow: visible; border: 1px solid #94a3b8; }
+    .sticky-col { position: static; min-width: 120px; }
+    .day-col { min-width: auto; }
+    .shift-cell { height: auto; padding: 3px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">ShiftCraft</div>
+    <div>
+      <div class="brand-title">シフト作成＆人件費率シミュレーター</div>
+      <div class="brand-sub">飲食店向け・ブラウザ完結（自動保存）</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <label class="toggle-wrap">
+      <input type="checkbox" id="distributeToggle" onchange="toggleDistributeMode()">
+      <span>スタッフ配布モード</span>
+    </label>
+    <button class="btn" onclick="copyLineText()">LINE共有コピー</button>
+    <button class="btn" onclick="window.print()">A4横印刷</button>
+    <button class="btn" onclick="exportJSON()">JSON保存</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">JSON読込</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <button class="tab-btn active" data-tab="shift" onclick="switchTab('shift')">1. シフト表</button>
+  <button class="tab-btn" data-tab="staffing" onclick="switchTab('staffing')">2. 人員過不足</button>
+  <button class="tab-btn" data-tab="requests" onclick="switchTab('requests')">3. シフト希望</button>
+  <button class="tab-btn" data-tab="monthly" onclick="switchTab('monthly')">4. 月間集計</button>
+  <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">5. スタッフ・設定</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: シフト表 ==================== -->
+  <section id="tab-shift" class="tab-panel active">
+    <div class="kpi-grid hide-in-dist" id="shiftKpiGrid"></div>
+
+    <div class="card">
+      <div class="toolbar no-print">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" onclick="movePeriod(-1)">◀ 前の期間</button>
+          <input type="date" id="baseDateInput" class="form-control" style="padding:4px 8px; font-size:12px;" onchange="changeBaseDate(this.value)">
+          <button class="btn btn-sm" onclick="movePeriod(1)">次の期間 ▶</button>
+          <button class="btn btn-sm" onclick="goToday()">今日</button>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="seg-control">
+            <button class="seg-btn active" data-range="week" onclick="setRangeMode('week')">1週間</button>
+            <button class="seg-btn" data-range="half" onclick="setRangeMode('half')">半月</button>
+            <button class="seg-btn" data-range="month" onclick="setRangeMode('month')">1ヶ月</button>
+          </div>
+          <button class="btn btn-sm hide-in-dist" onclick="openPresetModal()">プリセット編集</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="shiftTableWrap"></div>
+      <div style="margin-top:8px; font-size:11px; color:var(--text-muted);" class="no-print">
+        ※ セルクリックでシフト編集／日付または下部「プラマイ」クリックで「2. 人員過不足」タブの該当日にジャンプ／左端「⋮⋮」ドラッグまたは▲▼でスタッフ並び替え
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 人員過不足 ==================== -->
+  <section id="tab-staffing" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="toolbar-group">
+          <span class="card-title">日別タイムライン＆人員過不足チェック</span>
+          <button class="btn btn-sm" onclick="moveStaffingDate(-1)">◀ 前日</button>
+          <input type="date" id="staffingDateInput" class="form-control" style="padding:4px 8px; font-size:12px;" onchange="setStaffingDate(this.value)">
+          <button class="btn btn-sm" onclick="moveStaffingDate(1)">翌日 ▶</button>
+          <span id="staffingDayLabel" style="font-weight:700; font-size:13px;"></span>
+        </div>
+        <button class="btn btn-sm" onclick="switchTab('settings')">必要人数を設定</button>
+      </div>
+
+      <div class="kpi-grid" id="staffingSummaryCards"></div>
+
+      <h3 style="font-size:13.5px; margin: 12px 0 8px;">時間帯別・ポジション別 人員過不足（配置 / 必要・過不足人数）</h3>
+      <div class="table-wrap" id="staffingMatrixWrap" style="margin-bottom:18px;"></div>
+
+      <h3 style="font-size:13.5px; margin: 12px 0 8px;">スタッフ出勤タイムライン（10:00〜24:00）</h3>
+      <div class="table-wrap" id="staffingGanttWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: シフト希望 ==================== -->
+  <section id="tab-requests" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">スタッフ シフト希望入力</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">入力した希望はシフト表の未入力セルにガイド表示され、一括仮反映できます。</div>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn btn-primary btn-sm" onclick="applyRequestsToShift()">未入力セルへ希望を一括仮反映</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="requestTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 月間集計 ==================== -->
+  <section id="tab-monthly" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="toolbar-group">
+          <span class="card-title">月間集計ビュー</span>
+          <input type="month" id="monthlyMonthInput" class="form-control" style="padding:4px 8px; font-size:12px;" onchange="renderMonthly()">
+        </div>
+      </div>
+      <div class="kpi-grid" id="monthlyKpiGrid"></div>
+
+      <h3 style="font-size:13.5px; margin:14px 0 8px;">スタッフ別 支給見込み（社員：月給ベース / アルバイト：実績集計）</h3>
+      <div class="table-wrap" id="monthlyStaffWrap" style="margin-bottom:18px;"></div>
+
+      <h3 style="font-size:13.5px; margin:14px 0 8px;">日別 月間推移（売上目標・人件費・人件費率・過不足）</h3>
+      <div class="table-wrap" id="monthlyDailyWrap"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: スタッフ・設定 ==================== -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">スタッフ登録・一覧（ドラッグ＆ドロップで並び替え可）</div>
+        <button class="btn btn-primary btn-sm" onclick="openStaffModal()">＋ スタッフ追加</button>
+      </div>
+      <div class="table-wrap" id="staffListWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">ポジション管理（自由に増やせます）</div>
+      </div>
+      <div class="toolbar-group" style="margin-bottom:10px;">
+        <input type="text" id="newPosName" class="form-control" placeholder="例：洗い場、ドリンク、店長" style="width:200px;">
+        <input type="color" id="newPosColor" value="#8b5cf6" style="width:40px; height:34px; border:1px solid var(--border); border-radius:6px; cursor:pointer;">
+        <button class="btn btn-primary btn-sm" onclick="addPosition()">ポジション追加</button>
+      </div>
+      <div id="positionListWrap" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">時間帯別・ポジション別 必要人数設定</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">ここで設定した人数を基準に「プラマイ（+何人 / -何人）」を自動判定します。</div>
+      </div>
+      <div class="table-wrap" id="requiredTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">店舗基本設定</div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>目標人件費率（%）</label>
+          <input type="number" id="cfgTargetRate" class="form-control" min="1" max="80" step="0.5" onchange="saveStoreConfig()">
+        </div>
+        <div class="form-group">
+          <label>社員の月間基準出勤日数（日額換算用）</label>
+          <input type="number" id="cfgEmpWorkDays" class="form-control" min="15" max="31" onchange="saveStoreConfig()">
+        </div>
+        <div class="form-group">
+          <label>深夜割増率（22時以降 %）</label>
+          <input type="number" id="cfgLateRate" class="form-control" min="0" max="100" onchange="saveStoreConfig()">
+        </div>
+        <div class="form-group">
+          <label>昼 / 夜の境界時刻（時）</label>
+          <input type="number" id="cfgLunchSplit" class="form-control" min="13" max="18" onchange="saveStoreConfig()">
+        </div>
+      </div>
+      <div style="margin-top:14px; text-align:right;">
+        <button class="btn btn-danger btn-sm" onclick="resetAllData()">初期サンプルデータに戻す</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== MODAL: シフト編集 ==================== -->
+<div class="modal-backdrop" id="shiftModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="shiftModalTitle">シフト編集</div>
+      <button class="btn btn-sm" onclick="closeModal('shiftModal')">✕</button>
+    </div>
+    <div id="shiftReqBanner" style="display:none; background:var(--info-bg); border:1px solid var(--info-border); color:var(--info); padding:7px 10px; border-radius:6px; font-size:12px; margin-bottom:10px;"></div>
+
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>クイック入力プリセット（シフト時間）</label>
+      <div class="preset-wrap" id="shiftPresetChips"></div>
+    </div>
+
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="form-group">
+        <label>開始時刻</label>
+        <input type="time" id="editStart" class="form-control" step="900" onchange="autoCalcBreak()">
+      </div>
+      <div class="form-group">
+        <label>終了時刻</label>
+        <input type="time" id="editEnd" class="form-control" step="900" onchange="autoCalcBreak()">
+      </div>
+      <div class="form-group">
+        <label>休憩時間（分）<span style="font-weight:400;">※6h超45分/8h超60分自動</span></label>
+        <input type="number" id="editBreak" class="form-control" min="0" max="180" step="15">
+      </div>
+      <div class="form-group">
+        <label>当日ポジション</label>
+        <select id="editPosition" class="form-control"></select>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>休憩時間クイック入力プリセット</label>
+      <div class="preset-wrap" id="breakPresetChips"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:8px;">
+      <button class="btn btn-danger" onclick="deleteShiftEntry()">休み（削除）</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="closeModal('shiftModal')">キャンセル</button>
+        <button class="btn btn-primary" onclick="saveShiftEntry()">保存する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: スタッフ編集 ==================== -->
+<div class="modal-backdrop" id="staffModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="staffModalTitle">スタッフ登録</div>
+      <button class="btn btn-sm" onclick="closeModal('staffModal')">✕</button>
+    </div>
+    <input type="hidden" id="stId">
+    <div class="form-grid" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>氏名</label>
+        <input type="text" id="stName" class="form-control" placeholder="例：山田 太郎">
+      </div>
+      <div class="form-group">
+        <label>雇用形態</label>
+        <select id="stType" class="form-control" onchange="toggleStaffTypeFields()">
+          <option value="part">アルバイト（時給）</option>
+          <option value="emp">社員（月給→日額自動換算）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>基本ポジション</label>
+        <select id="stPos" class="form-control"></select>
+      </div>
+      <div class="form-group" id="stHourlyWrap">
+        <label>時給（円）</label>
+        <input type="number" id="stHourly" class="form-control" value="1200" step="10">
+      </div>
+      <div class="form-group" id="stMonthlyWrap" style="display:none;">
+        <label>月給（円）</label>
+        <input type="number" id="stMonthly" class="form-control" value="280000" step="1000" oninput="updateEmpDailyPreview()">
+        <span id="empDailyPreview" style="font-size:11px; color:var(--primary); font-weight:700;"></span>
+      </div>
+      <div class="form-group" id="stTransPartWrap">
+        <label>交通費（1出勤あたり円）</label>
+        <input type="number" id="stTransPerDay" class="form-control" value="500" step="50">
+      </div>
+      <div class="form-group" id="stTransEmpWrap" style="display:none;">
+        <label>社員 月額交通費（円）</label>
+        <input type="number" id="stTransMonthly" class="form-control" value="12000" step="500">
+        <label style="display:flex; align-items:center; gap:5px; margin-top:4px; font-weight:600; color:var(--text);">
+          <input type="checkbox" id="stTransDailyCalc" checked>
+          日割り換算を日別人件費に反映する（OFF時は日別非計上）
+        </label>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('staffModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveStaff()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: 希望編集 ==================== -->
+<div class="modal-backdrop" id="reqModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="reqModalTitle">シフト希望入力</div>
+      <button class="btn btn-sm" onclick="closeModal('reqModal')">✕</button>
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label>希望区分</label>
+      <select id="reqType" class="form-control" onchange="toggleReqTimeFields()">
+        <option value="">未入力</option>
+        <option value="any">◎ 終日OK</option>
+        <option value="time">時間指定あり</option>
+        <option value="off">× 休み希望</option>
+      </select>
+    </div>
+    <div class="form-grid" id="reqTimeWrap" style="display:none; margin-bottom:10px;">
+      <div class="form-group">
+        <label>開始希望</label>
+        <input type="time" id="reqStart" class="form-control" step="900" value="10:00">
+      </div>
+      <div class="form-group">
+        <label>終了希望</label>
+        <input type="time" id="reqEnd" class="form-control" step="900" value="15:00">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>メモ（例：授業後17時〜なら可）</label>
+      <input type="text" id="reqMemo" class="form-control" placeholder="任意メモ">
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('reqModal')">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveReqEntry()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: プリセット編集 ==================== -->
+<div class="modal-backdrop" id="presetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">クイック入力プリセット編集</div>
+      <button class="btn btn-sm" onclick="closeModal('presetModal')">✕</button>
+    </div>
+    <h4 style="font-size:12.5px; margin-bottom:6px;">シフト時間プリセット</h4>
+    <div id="shiftPresetEditorList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
+    <button class="btn btn-sm" onclick="addShiftPresetRow()" style="margin-bottom:14px;">＋ シフトプリセット追加</button>
+
+    <h4 style="font-size:12.5px; margin-bottom:6px;">休憩時間プリセット（分）</h4>
+    <div id="breakPresetEditorList" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+    <div style="display:flex; gap:6px; margin-bottom:14px;">
+      <input type="number" id="newBreakPresetVal" class="form-control" style="width:100px;" placeholder="例: 30" step="15">
+      <button class="btn btn-sm" onclick="addBreakPresetVal()">＋ 休憩プリセット追加</button>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('presetModal')">閉じる</button>
+      <button class="btn btn-primary" onclick="savePresetsFromModal()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'shiftcraft_v3_data';
+const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
+
+// 時間帯スロット（人員過不足チェック用）
+const TIME_SLOTS = [
+  { id: '10-12', label: '10-12時', start: 10, end: 12, period: 'lunch' },
+  { id: '12-14', label: '12-14時', start: 12, end: 14, period: 'lunch' },
+  { id: '14-17', label: '14-17時', start: 14, end: 17, period: 'lunch' },
+  { id: '17-19', label: '17-19時', start: 17, end: 19, period: 'dinner' },
+  { id: '19-22', label: '19-22時', start: 19, end: 22, period: 'dinner' },
+  { id: '22-24', label: '22-24時', start: 22, end: 24, period: 'dinner' }
+];
+
+let state = null;
+let currentRangeMode = 'week'; // 'week' | 'half' | 'month'
+let baseDateStr = formatDate(new Date());
+let staffingDateStr = formatDate(new Date());
+let pmViewMode = 'time'; // 'time' (昼/夜) | 'pos' (キッチン/ホール)
+let editingCell = { staffId: null, dateStr: null };
+let editingReq = { staffId: null, dateStr: null };
+let dragStaffIndex = null;
+
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDays(str, n) {
+  const d = parseDate(str);
+  d.setDate(d.getDate() + n);
+  return formatDate(d);
+}
+
+function getMonday(str) {
+  const d = parseDate(str);
+  const day = d.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return formatDate(d);
+}
+
+function createDefaultState() {
+  const today = formatDate(new Date());
+  const mon = getMonday(today);
+  const shifts = {};
+  const sales = {};
+  const dayMemos = {};
+  const requests = {};
+
+  // 1週間分のサンプルデータ
+  for (let i = 0; i < 7; i++) {
+    const dStr = addDays(mon, i);
+    const dow = parseDate(dStr).getDay();
+    const isWeekend = dow === 0 || dow === 5 || dow === 6;
+    sales[dStr] = isWeekend ? 240000 : 165000;
+    if (dow === 5) dayMemos[dStr] = '団体12名予約';
+    if (dow === 6) dayMemos[dStr] = 'ランチ貸切あり';
+
+    shifts[`s1_${dStr}`] = dow === 2 ? null : { start: '10:00', end: '20:00', breakMin: 60, posId: 'kitchen' };
+    shifts[`s2_${dStr}`] = dow === 3 ? null : { start: '13:00', end: '23:00', breakMin: 60, posId: 'hall' };
+    if (dow !== 1) shifts[`s3_${dStr}`] = { start: '10:30', end: '15:00', breakMin: 0, posId: 'hall' };
+    if (dow !== 0) shifts[`s4_${dStr}`] = { start: '17:30', end: '22:30', breakMin: 0, posId: 'kitchen' };
+    if (isWeekend || dow === 3) shifts[`s5_${dStr}`] = { start: '18:00', end: '23:00', breakMin: 0, posId: 'hall' };
+    if (isWeekend) shifts[`s6_${dStr}`] = { start: '11:00', end: '15:00', breakMin: 0, posId: 'kitchen' };
+
+    Object.keys(shifts).forEach(k => { if (!shifts[k]) delete shifts[k]; });
+  }
+
+  requests[`s3_${addDays(mon, 1)}`] = { type: 'off', start: '', end: '', memo: '通院のため' };
+  requests[`s5_${addDays(mon, 4)}`] = { type: 'time', start: '18:00', end: '23:00', memo: '授業後OK' };
+
+  return {
+    config: {
+      targetRate: 28,
+      empWorkDays: 22,
+      lateRate: 25,
+      lunchSplit: 16
+    },
+    positions: [
+      { id: 'kitchen', name: 'キッチン', color: '#ea580c' },
+      { id: 'hall', name: 'ホール', color: '#2563eb' }
+    ],
+    staff: [
+      { id: 's1', name: '佐藤 健太', type: 'emp', posId: 'kitchen', hourly: 0, monthly: 300000, transPerDay: 0, transMonthly: 12000, transDailyCalc: true },
+      { id: 's2', name: '鈴木 美咲', type: 'emp', posId: 'hall', hourly: 0, monthly: 270000, transPerDay: 0, transMonthly: 10000, transDailyCalc: true },
+      { id: 's3', name: '高橋 優子', type: 'part', posId: 'hall', hourly: 1200, monthly: 0, transPerDay: 500, transMonthly: 0, transDailyCalc: false },
+      { id: 's4', name: '田中 翔太', type: 'part', posId: 'kitchen', hourly: 1250, monthly: 0, transPerDay: 400, transMonthly: 0, transDailyCalc: false },
+      { id: 's5', name: '伊藤 葵', type: 'part', posId: 'hall', hourly: 1180, monthly: 0, transPerDay: 500, transMonthly: 0, transDailyCalc: false },
+      { id: 's6', name: '渡辺 陸', type: 'part', posId: 'kitchen', hourly: 1200, monthly: 0, transPerDay: 300, transMonthly: 0, transDailyCalc: false }
+    ],
+    // 必要人数 required[posId][slotId] = { weekday: n, weekend: n }
+    required: {
+      kitchen: {
+        '10-12': { weekday: 1, weekend: 2 },
+        '12-14': { weekday: 2, weekend: 2 },
+        '14-17': { weekday: 1, weekend: 1 },
+        '17-19': { weekday: 2, weekend: 2 },
+        '19-22': { weekday: 2, weekend: 2 },
+        '22-24': { weekday: 1, weekend: 1 }
+      },
+      hall: {
+        '10-12': { weekday: 1, weekend: 1 },
+        '12-14': { weekday: 2, weekend: 2 },
+        '14-17': { weekday: 1, weekend: 1 },
+        '17-19': { weekday: 2, weekend: 2 },
+        '19-22': { weekday: 2, weekend: 3 },
+        '22-24': { weekday: 1, weekend: 2 }
+      }
+    },
+    shiftPresets: [
+      { label: 'ランチ', start: '10:00', end: '15:00' },
+      { label: 'ディナー', start: '17:00', end: '22:00' },
+      { label: '遅番', start: '18:00', end: '23:00' },
+      { label: '通し早', start: '10:00', end: '20:00' },
+      { label: '通し遅', start: '13:00', end: '23:00' }
+    ],
+    breakPresets: [0, 30, 45, 60, 90],
+    shifts,
+    sales,
+    dayMemos,
+    requests
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+      return;
+    }
+  } catch (e) {}
+  state = createDefaultState();
+  saveState();
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ==================== 時間・給与計算ロジック ==================== */
+function timeToHours(t) {
+  if (!t) return 0;
+  const [h, m] = t.split(':').map(Number);
+  return h + m / 60;
+}
+
+function calcShiftMetrics(shift, staff) {
+  if (!shift || !shift.start || !shift.end) {
+    return { workHours: 0, lateHours: 0, cost: 0 };
+  }
+  let s = timeToHours(shift.start);
+  let e = timeToHours(shift.end);
+  if (e <= s) e += 24;
+  const rawHours = e - s;
+  const breakH = (Number(shift.breakMin) || 0) / 60;
+  const workHours = Math.max(0, rawHours - breakH);
+
+  // 22:00以降の深夜時間（簡易的に休憩は日中消化とみなす）
+  const lateStart = Math.max(s, 22);
+  const lateEnd = Math.min(e, 29);
+  const lateHours = Math.max(0, lateEnd - lateStart);
+
+  let cost = 0;
+  if (staff.type === 'emp') {
+    const dailySalary = Math.round((Number(staff.monthly) || 0) / (Number(state.config.empWorkDays) || 22));
+    const dailyTrans = staff.transDailyCalc
+      ? Math.round((Number(staff.transMonthly) || 0) / (Number(state.config.empWorkDays) || 22))
+      : 0;
+    cost = dailySalary + dailyTrans;
+  } else {
+    const hourly = Number(staff.hourly) || 0;
+    const lateExtra = lateHours * hourly * ((Number(state.config.lateRate) || 25) / 100);
+    const trans = Number(staff.transPerDay) || 0;
+    cost = Math.round(workHours * hourly + lateExtra + trans);
+  }
+  return { workHours, lateHours, cost };
+}
+
+function getDateList() {
+  const list = [];
+  if (currentRangeMode === 'week') {
+    const start = getMonday(baseDateStr);
+    for (let i = 0; i < 7; i++) list.push(addDays(start, i));
+  } else if (currentRangeMode === 'half') {
+    const d = parseDate(baseDateStr);
+    const y = d.getFullYear(), m = d.getMonth();
+    const isFirstHalf = d.getDate() <= 15;
+    const startDay = isFirstHalf ? 1 : 16;
+    const lastDay = isFirstHalf ? 15 : new Date(y, m + 1, 0).getDate();
+    for (let day = startDay; day <= lastDay; day++) {
+      list.push(formatDate(new Date(y, m, day)));
+    }
+  } else {
+    const d = parseDate(baseDateStr);
+    const y = d.getFullYear(), m = d.getMonth();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    for (let day = 1; day <= lastDay; day++) {
+      list.push(formatDate(new Date(y, m, day)));
+    }
+  }
+  return list;
+}
+
+function getPosition(posId) {
+  return state.positions.find(p => p.id === posId) || state.positions[0] || { id: 'other', name: '他', color: '#64748b' };
+}
+
+function getRequiredCount(posId, slotId, dateStr) {
+  const dow = parseDate(dateStr).getDay();
+  const isWeekend = dow === 0 || dow === 5 || dow === 6;
+  const posReq = state.required[posId];
+  if (!posReq || !posReq[slotId]) return 0;
+  return Number(isWeekend ? posReq[slotId].weekend : posReq[slotId].weekday) || 0;
+}
+
+// 特定日のスロット・ポジション別の実配置人数
+function getAssignedCount(dateStr, posId, slot) {
+  let count = 0;
+  state.staff.forEach(st => {
+    const sh = state.shifts[`${st.id}_${dateStr}`];
+    if (!sh) return;
+    const assignedPos = sh.posId || st.posId;
+    if (assignedPos !== posId) return;
+    let s = timeToHours(sh.start);
+    let e = timeToHours(sh.end);
+    if (e <= s) e += 24;
+    // スロットの中間時点で出勤しているか（または1時間以上重複）
+    const overlap = Math.min(e, slot.end) - Math.max(s, slot.start);
+    if (overlap >= 1) count++;
+  });
+  return count;
+}
+
+// 1日の過不足サマリー計算（昼/夜、およびポジション別）
+// 各スロットで diff = actual - req を求め、最悪不足(minDiff < 0)と最大余剰(maxDiff > 0)を算出
+function calcDayPlusMinus(dateStr) {
+  const splitHour = Number(state.config.lunchSplit) || 16;
+
+  function evalFilter(slotFilterFn, posFilterFn) {
+    let minDiff = 0; // 負の値（不足の最大）
+    let maxDiff = 0; // 正の値（余剰の最大）
+    const details = [];
+
+    TIME_SLOTS.filter(slotFilterFn).forEach(slot => {
+      state.positions.filter(posFilterFn).forEach(pos => {
+        const req = getRequiredCount(pos.id, slot.id, dateStr);
+        const act = getAssignedCount(dateStr, pos.id, slot);
+        const diff = act - req;
+        if (diff < minDiff) minDiff = diff;
+        if (diff > maxDiff) maxDiff = diff;
+        if (diff !== 0) {
+          details.push(`${slot.label} ${pos.name}: ${diff > 0 ? '+' + diff : diff}人`);
+        }
+      });
+    });
+
+    let status = 'ok';
+    let text = 'OK ±0';
+    let diffNum = 0;
+    if (minDiff < 0) {
+      status = 'ng';
+      diffNum = minDiff;
+      text = `NG ${minDiff}`;
+    } else if (maxDiff > 0) {
+      status = 'over';
+      diffNum = maxDiff;
+      text = `OVER +${maxDiff}`;
+    }
+    return { status, text, diffNum, minDiff, maxDiff, details };
+  }
+
+  const lunch = evalFilter(sl => sl.start < splitHour, () => true);
+  const dinner = evalFilter(sl => sl.start >= splitHour, () => true);
+
+  const pos1 = state.positions[0] || { id: 'kitchen', name: 'キッチン' };
+  const pos2 = state.positions[1] || { id: 'hall', name: 'ホール' };
+  const byPos1 = evalFilter(() => true, p => p.id === pos1.id);
+  const byPos2 = evalFilter(() => true, p => p.id === pos2.id);
+
+  return { lunch, dinner, pos1, pos2, byPos1, byPos2 };
+}
+
+/* ==================== TAB 1: シフト表レンダリング ==================== */
+function renderShiftTab() {
+  document.getElementById('baseDateInput').value = baseDateStr;
+  const dates = getDateList();
+
+  let totalSales = 0;
+  let totalCost = 0;
+  let totalHours = 0;
+
+  const dayTotals = {};
+  dates.forEach(d => {
+    const sVal = Number(state.sales[d]) || 0;
+    totalSales += sVal;
+    dayTotals[d] = { hours: 0, cost: 0, sales: sVal };
+  });
+
+  state.staff.forEach(st => {
+    dates.forEach(d => {
+      const sh = state.shifts[`${st.id}_${d}`];
+      if (sh) {
+        const m = calcShiftMetrics(sh, st);
+        dayTotals[d].hours += m.workHours;
+        dayTotals[d].cost += m.cost;
+        totalHours += m.workHours;
+        totalCost += m.cost;
+      }
+    });
+  });
+
+  const laborRate = totalSales > 0 ? (totalCost / totalSales) * 100 : 0;
+  const salesPerHour = totalHours > 0 ? Math.round(totalSales / totalHours) : 0;
+  const isRateOver = laborRate > (Number(state.config.targetRate) || 28);
+
+  // KPI
+  document.getElementById('shiftKpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">期間売上目標合計</div>
+      <div class="kpi-value">¥${totalSales.toLocaleString()}</div>
+      <div class="kpi-sub">${dates[0]} 〜 ${dates[dates.length - 1]}（${dates.length}日間）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">人件費合計（交通費・深夜込）</div>
+      <div class="kpi-value">¥${totalCost.toLocaleString()}</div>
+      <div class="kpi-sub">総労働時間：${totalHours.toFixed(1)}h</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">人件費率（目標 ${state.config.targetRate}%）</div>
+      <div class="kpi-value ${isRateOver ? 'kpi-danger' : 'kpi-success'}">${laborRate.toFixed(1)}%</div>
+      <div class="kpi-sub">${isRateOver ? '目標超過（要調整）' : '目標ライン内'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">人時売上高</div>
+      <div class="kpi-value">¥${salesPerHour.toLocaleString()}</div>
+      <div class="kpi-sub">目安：¥4,000〜5,000以上</div>
+    </div>
+  `;
+
+  // Table HTML
+  let html = `<table class="shift-table"><thead>`;
+
+  // 行1: フリーワードメモ行
+  html += `<tr><th class="sticky-col" style="font-size:11px; color:var(--text-muted);">日別メモ（イベント・予約等）</th>`;
+  dates.forEach(d => {
+    const dow = parseDate(d).getDay();
+    const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
+    const memo = state.dayMemos[d] || '';
+    html += `<th class="day-col ${cls}" style="padding:3px;">
+      <input class="memo-input" type="text" value="${escapeHtml(memo)}" placeholder="メモ入力" onchange="updateDayMemo('${d}', this.value)">
+    </th>`;
+  });
+  html += `<th style="min-width:65px; background:var(--surface-2);">合計</th></tr>`;
+
+  // 行2: 日付ヘッダー
+  html += `<tr><th class="sticky-col">スタッフ（左:ポジション / 右:社員）</th>`;
+  dates.forEach(d => {
+    const dt = parseDate(d);
+    const dow = dt.getDay();
+    const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
+    const color = dow === 6 ? '#1d4ed8' : (dow === 0 ? '#dc2626' : '');
+    html += `<th class="day-col ${cls}">
+      <button class="date-header-btn" style="color:${color}" onclick="jumpToStaffing('${d}')" title="クリックで人員過不足を確認">
+        ${dt.getMonth() + 1}/${dt.getDate()}(${DAYS_JP[dow]})
+      </button>
+    </th>`;
+  });
+  html += `<th style="background:var(--surface-2);">時間</th></tr>`;
+
+  // 行3: 売上目標（配布モード時は非表示）
+  html += `<tr class="hide-in-dist"><th class="sticky-col" style="font-size:11px;">日別 売上目標（円）</th>`;
+  dates.forEach(d => {
+    const dow = parseDate(d).getDay();
+    const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
+    html += `<th class="day-col ${cls}" style="padding:4px;">
+      <input type="number" class="sales-input" value="${state.sales[d] || 0}" step="5000" onchange="updateDaySales('${d}', this.value)">
+    </th>`;
+  });
+  html += `<th style="background:var(--surface-2); font-size:11px;">¥${totalSales.toLocaleString()}</th></tr>`;
+  html += `</thead><tbody>`;
+
+  // スタッフ行
+  state.staff.forEach((st, idx) => {
+    const pos = getPosition(st.posId);
+    let staffTotalH = 0;
+    html += `<tr draggable="true" data-index="${idx}"
+      ondragstart="onStaffDragStart(event, ${idx})"
+      ondragover="onStaffDragOver(event)"
+      ondragleave="onStaffDragLeave(event)"
+      ondrop="onStaffDrop(event, ${idx})"
+      ondragend="onStaffDragEnd(event)">`;
+
+    // 左端スタッフ列：左にポジション、右にスペースをあけて社員マーク
+    html += `<td class="sticky-col">
+      <div class="staff-cell-inner">
+        <span class="drag-handle" title="ドラッグで並び替え">⋮⋮</span>
+        <span class="pos-badge" style="background:${pos.color}18; color:${pos.color}; border:1px solid ${pos.color}44;">${escapeHtml(pos.name)}</span>
+        <div class="staff-name-wrap">
+          <span class="staff-name-text" title="${escapeHtml(st.name)}">${escapeHtml(st.name)}</span>
+          ${st.type === 'emp' ? '<span class="emp-badge">社員</span>' : ''}
+        </div>
+        <div class="sort-btns no-print">
+          <button class="sort-btn" onclick="moveStaffOrder(${idx}, -1)" title="上へ">▲</button>
+          <button class="sort-btn" onclick="moveStaffOrder(${idx}, 1)" title="下へ">▼</button>
+        </div>
+      </div>
+    </td>`;
+
+    dates.forEach(d => {
+      const dow = parseDate(d).getDay();
+      const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
+      const sh = state.shifts[`${st.id}_${d}`];
+      const req = state.requests[`${st.id}_${d}`];
+      let inner = '';
+
+      if (sh) {
+        const m = calcShiftMetrics(sh, st);
+        staffTotalH += m.workHours;
+        const shPos = sh.posId && sh.posId !== st.posId ? getPosition(sh.posId) : null;
+        inner = `<div class="shift-time">${sh.start}-${sh.end}</div>
+          <div class="shift-hours">${m.workHours.toFixed(1)}h${sh.breakMin ? ` (休${sh.breakMin})` : ''}</div>
+          ${shPos ? `<span class="pos-badge" style="font-size:9px; padding:0 4px; background:${shPos.color}18; color:${shPos.color};">${escapeHtml(shPos.name)}</span>` : ''}`;
+      } else if (req) {
+        if (req.type === 'off') inner = `<span class="shift-req-off">× 休み希望</span>`;
+        else if (req.type === 'any') inner = `<span class="shift-req-hint">◎ 終日OK</span>`;
+        else if (req.type === 'time') inner = `<span class="shift-req-hint">希 ${req.start}-${req.end}</span>`;
+      }
+
+      html += `<td class="shift-cell ${cls}" onclick="openShiftModal('${st.id}', '${d}')">${inner}</td>`;
+    });
+
+    html += `<td style="font-weight:700; background:var(--surface-2);">${staffTotalH.toFixed(1)}h</td></tr>`;
+  });
+
+  html += `</tbody><tfoot>`;
+
+  // フッター1: 合計時間
+  html += `<tr><td class="sticky-col">合計時間</td>`;
+  dates.forEach(d => {
+    html += `<td style="font-weight:700;">${dayTotals[d].hours.toFixed(1)}h</td>`;
+  });
+  html += `<td style="font-weight:800;">${totalHours.toFixed(1)}h</td></tr>`;
+
+  // フッター2: プラマイ（+何人 / -何人 2分割表示・配布モード時は非表示）
+  const pmLabelA = pmViewMode === 'time' ? '昼' : (state.positions[0]?.name || 'キッチン');
+  const pmLabelB = pmViewMode === 'time' ? '夜' : (state.positions[1]?.name || 'ホール');
+  html += `<tr class="hide-in-dist">
+    <td class="sticky-col">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:4px;">
+        <span>プラマイ</span>
+        <button class="btn btn-xs" onclick="togglePmViewMode()">${pmViewMode === 'time' ? '昼/夜 ⇄ 職種' : '職種 ⇄ 昼/夜'}</button>
+      </div>
+    </td>`;
+
+  dates.forEach(d => {
+    const pm = calcDayPlusMinus(d);
+    const left = pmViewMode === 'time' ? pm.lunch : pm.byPos1;
+    const right = pmViewMode === 'time' ? pm.dinner : pm.byPos2;
+    const tipL = left.details.length ? left.details.join('\n') : '過不足なし';
+    const tipR = right.details.length ? right.details.join('\n') : '過不足なし';
+    html += `<td style="padding:3px;">
+      <div class="pm-split" onclick="jumpToStaffing('${d}')">
+        <div class="pm-badge pm-${left.status}" title="${escapeHtml(pmLabelA)}:\n${escapeHtml(tipL)}">
+          <span class="pm-sub-lbl">${escapeHtml(pmLabelA)}</span>
+          <span>${left.text}</span>
+        </div>
+        <div class="pm-badge pm-${right.status}" title="${escapeHtml(pmLabelB)}:\n${escapeHtml(tipR)}">
+          <span class="pm-sub-lbl">${escapeHtml(pmLabelB)}</span>
+          <span>${right.text}</span>
+        </div>
+      </div>
+    </td>`;
+  });
+  html += `<td style="font-size:10px; color:var(--text-muted);">クリックで<br>詳細</td></tr>`;
+
+  // フッター3: 人件費＆人件費率（配布モード時は非表示）
+  html += `<tr class="hide-in-dist"><td class="sticky-col">人件費 / 人件費率</td>`;
+  dates.forEach(d => {
+    const t = dayTotals[d];
+    const r = t.sales > 0 ? (t.cost / t.sales) * 100 : 0;
+    const isBad = r > (Number(state.config.targetRate) || 28);
+    html += `<td>
+      <div class="cost-val">¥${t.cost.toLocaleString()}</div>
+      <div class="${isBad ? 'rate-bad' : 'rate-good'}" style="font-size:10.5px;">${r.toFixed(1)}%</div>
+    </td>`;
+  });
+  html += `<td><div class="cost-val">¥${totalCost.toLocaleString()}</div><div class="${isRateOver ? 'rate-bad' : 'rate-good'}" style="font-size:10.5px;">${laborRate.toFixed(1)}%</div></td></tr>`;
+
+  html += `</tfoot></table>`;
+  document.getElementById('shiftTableWrap').innerHTML = html;
+}
+
+/* ==================== TAB 2: 人員過不足レンダリング ==================== */
+function renderStaffingTab() {
+  document.getElementById('staffingDateInput').value = staffingDateStr;
+  const dt = parseDate(staffingDateStr);
+  const dow = dt.getDay();
+  document.getElementById('staffingDayLabel').textContent =
+    `${dt.getMonth() + 1}月${dt.getDate()}日（${DAYS_JP[dow]}）` + ((dow === 0 || dow === 5 || dow === 6) ? '【金土日基準】' : '【平日基準】');
+
+  const pm = calcDayPlusMinus(staffingDateStr);
+
+  // 上部サマリーカード
+  document.getElementById('staffingSummaryCards').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">昼の過不足（〜${state.config.lunchSplit}時）</div>
+      <div class="kpi-value ${pm.lunch.status === 'ng' ? 'kpi-danger' : (pm.lunch.status === 'ok' ? 'kpi-success' : '')}">${pm.lunch.text}人</div>
+      <div class="kpi-sub">${pm.lunch.details.length ? pm.lunch.details.slice(0, 2).join(' / ') : '全時間帯適正'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">夜の過不足（${state.config.lunchSplit}時〜）</div>
+      <div class="kpi-value ${pm.dinner.status === 'ng' ? 'kpi-danger' : (pm.dinner.status === 'ok' ? 'kpi-success' : '')}">${pm.dinner.text}人</div>
+      <div class="kpi-sub">${pm.dinner.details.length ? pm.dinner.details.slice(0, 2).join(' / ') : '全時間帯適正'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">${escapeHtml(pm.pos1.name)} 全体</div>
+      <div class="kpi-value ${pm.byPos1.status === 'ng' ? 'kpi-danger' : (pm.byPos1.status === 'ok' ? 'kpi-success' : '')}">${pm.byPos1.text}人</div>
+      <div class="kpi-sub">最大不足: ${pm.byPos1.minDiff}人 / 最大余剰: +${pm.byPos1.maxDiff}人</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">${escapeHtml(pm.pos2.name)} 全体</div>
+      <div class="kpi-value ${pm.byPos2.status === 'ng' ? 'kpi-danger' : (pm.byPos2.status === 'ok' ? 'kpi-success' : '')}">${pm.byPos2.text}人</div>
+      <div class="kpi-sub">最大不足: ${pm.byPos2.minDiff}人 / 最大余剰: +${pm.byPos2.maxDiff}人</div>
+    </div>
+  `;
+
+  // ポジション別・時間帯別マトリクス
+  let mHtml = `<table class="data-table"><thead><tr><th>ポジション</th>`;
+  TIME_SLOTS.forEach(sl => { mHtml += `<th style="text-align:center;">${sl.label}</th>`; });
+  mHtml += `</tr></thead><tbody>`;
+
+  state.positions.forEach(pos => {
+    mHtml += `<tr><td><span class="pos-badge" style="background:${pos.color}18; color:${pos.color}; border:1px solid ${pos.color}44;">${escapeHtml(pos.name)}</span></td>`;
+    TIME_SLOTS.forEach(sl => {
+      const req = getRequiredCount(pos.id, sl.id, staffingDateStr);
+      const act = getAssignedCount(staffingDateStr, pos.id, sl);
+      const diff = act - req;
+      const pillCls = diff < 0 ? 'diff-ng' : (diff > 0 ? 'diff-over' : 'diff-ok');
+      const diffTxt = diff < 0 ? `${diff}人 (不足)` : (diff > 0 ? `+${diff}人 (余剰)` : `±0 (適正)`);
+      mHtml += `<td style="text-align:center;">
+        <div style="font-weight:700; font-size:12px;">${act} / ${req}人</div>
+        <span class="diff-pill ${pillCls}">${diffTxt}</span>
+      </td>`;
+    });
+    mHtml += `</tr>`;
+  });
+  mHtml += `</tbody></table>`;
+  document.getElementById('staffingMatrixWrap').innerHTML = mHtml;
+
+  // ガントチャート（10時〜23時）
+  const hours = [];
+  for (let h = 10; h <= 23; h++) hours.push(h);
+
+  let gHtml = `<table class="gantt-table"><thead><tr><th class="gantt-name">スタッフ（クリックで編集）</th>`;
+  hours.forEach(h => { gHtml += `<th>${h}</th>`; });
+  gHtml += `<th>計</th></tr></thead><tbody>`;
+
+  state.staff.forEach(st => {
+    const sh = state.shifts[`${st.id}_${staffingDateStr}`];
+    const pos = getPosition(sh ? (sh.posId || st.posId) : st.posId);
+    const m = calcShiftMetrics(sh, st);
+    gHtml += `<tr style="cursor:pointer;" onclick="openShiftModal('${st.id}', '${staffingDateStr}')">
+      <td class="gantt-name">
+        <span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span>
+        <strong>${escapeHtml(st.name)}</strong>
+        ${st.type === 'emp' ? '<span class="emp-badge">社員</span>' : ''}
+      </td>`;
+
+    hours.forEach(h => {
+      let on = false;
+      if (sh) {
+        let s = timeToHours(sh.start);
+        let e = timeToHours(sh.end);
+        if (e <= s) e += 24;
+        if (h >= s && h < e) on = true;
+      }
+      if (on) {
+        gHtml += `<td class="${h >= 22 ? 'gantt-bar-late' : 'gantt-bar-on'}">●</td>`;
+      } else {
+        gHtml += `<td></td>`;
+      }
+    });
+    gHtml += `<td style="font-weight:700;">${m.workHours > 0 ? m.workHours.toFixed(1) + 'h' : '-'}</td></tr>`;
+  });
+
+  // 時間帯別合計人数行
+  gHtml += `<tr style="background:var(--surface-2); font-weight:700;"><td class="gantt-name">時間帯別 合計人数</td>`;
+  hours.forEach(h => {
+    let cnt = 0;
+    state.staff.forEach(st => {
+      const sh = state.shifts[`${st.id}_${staffingDateStr}`];
+      if (!sh) return;
+      let s = timeToHours(sh.start);
+      let e = timeToHours(sh.end);
+      if (e <= s) e += 24;
+      if (h >= s && h < e) cnt++;
+    });
+    gHtml += `<td>${cnt}</td>`;
+  });
+  gHtml += `<td>-</td></tr>`;
+  gHtml += `</tbody></table>`;
+  document.getElementById('staffingGanttWrap').innerHTML = gHtml;
+}
+
+/* ==================== TAB 3: シフト希望レンダリング ==================== */
+function renderRequestsTab() {
+  const dates = getDateList();
+  let html = `<table class="shift-table"><thead><tr><th class="sticky-col">スタッフ</th>`;
+  dates.forEach(d => {
+    const dt = parseDate(d);
+    const dow = dt.getDay();
+    const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
+    html += `<th class="day-col ${cls}">${dt.getMonth() + 1}/${dt.getDate()}(${DAYS_JP[dow]})</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  state.staff.forEach(st => {
+    const pos = getPosition(st.posId);
+    html += `<tr><td class="sticky-col">
+      <div class="staff-cell-inner">
+        <span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span>
+        <span class="staff-name-text">${escapeHtml(st.name)}</span>
+        ${st.type === 'emp' ? '<span class="emp-badge">社員</span>' : ''}
+      </div>
+    </td>`;
+    dates.forEach(d => {
+      const req = state.requests[`${st.id}_${d}`];
+      let content = '<span style="color:#cbd5e1;">-</span>';
+      if (req) {
+        if (req.type === 'any') content = `<span class="shift-req-hint">◎ 終日OK</span>`;
+        else if (req.type === 'off') content = `<span class="shift-req-off">× 休み希望</span>`;
+        else if (req.type === 'time') content = `<span class="shift-req-hint">${req.start}-${req.end}</span>`;
+        if (req.memo) content += `<div style="font-size:9.5px; color:var(--text-muted); margin-top:2px;">${escapeHtml(req.memo)}</div>`;
+      }
+      html += `<td class="shift-cell" onclick="openReqModal('${st.id}', '${d}')">${content}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById('requestTableWrap').innerHTML = html;
+}
+
+function openReqModal(staffId, dateStr) {
+  editingReq = { staffId, dateStr };
+  const st = state.staff.find(s => s.id === staffId);
+  document.getElementById('reqModalTitle').textContent = `${st.name} ／ ${dateStr} の希望`;
+  const req = state.requests[`${staffId}_${dateStr}`] || { type: '', start: '10:00', end: '15:00', memo: '' };
+  document.getElementById('reqType').value = req.type;
+  document.getElementById('reqStart').value = req.start || '10:00';
+  document.getElementById('reqEnd').value = req.end || '15:00';
+  document.getElementById('reqMemo').value = req.memo || '';
+  toggleReqTimeFields();
+  openModal('reqModal');
+}
+
+function toggleReqTimeFields() {
+  document.getElementById('reqTimeWrap').style.display =
+    document.getElementById('reqType').value === 'time' ? 'grid' : 'none';
+}
+
+function saveReqEntry() {
+  const key = `${editingReq.staffId}_${editingReq.dateStr}`;
+  const type = document.getElementById('reqType').value;
+  if (!type) {
+    delete state.requests[key];
+  } else {
+    state.requests[key] = {
+      type,
+      start: document.getElementById('reqStart').value,
+      end: document.getElementById('reqEnd').value,
+      memo: document.getElementById('reqMemo').value.trim()
+    };
+  }
+  saveState();
+  closeModal('reqModal');
+  renderAll();
+  showToast('シフト希望を保存しました');
+}
+
+function applyRequestsToShift() {
+  const dates = getDateList();
+  let applied = 0;
+  state.staff.forEach(st => {
+    dates.forEach(d => {
+      const key = `${st.id}_${d}`;
+      if (state.shifts[key]) return; // 既に入力済みならスキップ
+      const req = state.requests[key];
+      if (!req || req.type === 'off') return;
+      if (req.type === 'time' && req.start && req.end) {
+        const rawH = timeToHours(req.end) - timeToHours(req.start);
+        const brk = rawH > 8 ? 60 : (rawH > 6 ? 45 : 0);
+        state.shifts[key] = { start: req.start, end: req.end, breakMin: brk, posId: st.posId };
+        applied++;
+      } else if (req.type === 'any') {
+        state.shifts[key] = { start: '11:00', end: '17:00', breakMin: 0, posId: st.posId };
+        applied++;
+      }
+    });
+  });
+  saveState();
+  renderAll();
+  showToast(`${applied}件の希望を未入力セルへ仮反映しました`);
+}
+
+/* ==================== TAB 4: 月間集計レンダリング ==================== */
+function renderMonthly() {
+  const monthInput = document.getElementById('monthlyMonthInput');
+  if (!monthInput.value) {
+    monthInput.value = baseDateStr.slice(0, 7);
+  }
+  const [y, m] = monthInput.value.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const monthDates = [];
+  for (let d = 1; d <= lastDay; d++) {
+    monthDates.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+  }
+
+  let mSales = 0;
+  let mEmpCost = 0;
+  let mPartCost = 0;
+  let mHours = 0;
+
+  // スタッフ別集計
+  let stRows = '';
+  state.staff.forEach(st => {
+    let days = 0, hours = 0, lateH = 0, shiftCostSum = 0;
+    monthDates.forEach(d => {
+      const sh = state.shifts[`${st.id}_${d}`];
+      if (sh) {
+        const res = calcShiftMetrics(sh, st);
+        days++;
+        hours += res.workHours;
+        lateH += res.lateHours;
+        shiftCostSum += res.cost;
+      }
+    });
+    mHours += hours;
+
+    let payEst = 0;
+    let payNote = '';
+    if (st.type === 'emp') {
+      payEst = (Number(st.monthly) || 0) + (Number(st.transMonthly) || 0);
+      mEmpCost += payEst;
+      payNote = `月給¥${(st.monthly || 0).toLocaleString()} + 交通費¥${(st.transMonthly || 0).toLocaleString()}`;
+    } else {
+      payEst = shiftCostSum;
+      mPartCost += payEst;
+      payNote = `時給¥${(st.hourly || 0).toLocaleString()} / 交通費¥${(st.transPerDay || 0).toLocaleString()}×${days}日`;
+    }
+
+    const pos = getPosition(st.posId);
+    stRows += `<tr>
+      <td>
+        <span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span>
+        <strong>${escapeHtml(st.name)}</strong> ${st.type === 'emp' ? '<span class="emp-badge">社員</span>' : ''}
+      </td>
+      <td class="num">${days}日</td>
+      <td class="num">${hours.toFixed(1)}h</td>
+      <td class="num">${lateH.toFixed(1)}h</td>
+      <td class="num" style="font-weight:700;">¥${payEst.toLocaleString()}</td>
+      <td style="font-size:11px; color:var(--text-muted);">${payNote}</td>
+    </tr>`;
+  });
+
+  // 日別推移
+  let dRows = '';
+  monthDates.forEach(d => {
+    const dt = parseDate(d);
+    const dow = dt.getDay();
+    const sVal = Number(state.sales[d]) || 0;
+    mSales += sVal;
+    let dHours = 0, dCost = 0;
+    state.staff.forEach(st => {
+      const sh = state.shifts[`${st.id}_${d}`];
+      if (sh) {
+        const res = calcShiftMetrics(sh, st);
+        dHours += res.workHours;
+        dCost += res.cost;
+      }
+    });
+    const rate = sVal > 0 ? (dCost / sVal) * 100 : 0;
+    const pm = calcDayPlusMinus(d);
+    dRows += `<tr style="cursor:pointer;" onclick="jumpToStaffing('${d}')">
+      <td>${m}/${dt.getDate()}(${DAYS_JP[dow]})</td>
+      <td style="font-size:11px; color:var(--warn);">${escapeHtml(state.dayMemos[d] || '')}</td>
+      <td class="num">¥${sVal.toLocaleString()}</td>
+      <td class="num">${dHours.toFixed(1)}h</td>
+      <td class="num">¥${dCost.toLocaleString()}</td>
+      <td class="num ${rate > state.config.targetRate ? 'rate-bad' : 'rate-good'}">${rate.toFixed(1)}%</td>
+      <td>
+        <span class="diff-pill diff-${pm.lunch.status}">昼 ${pm.lunch.text}</span>
+        <span class="diff-pill diff-${pm.dinner.status}">夜 ${pm.dinner.text}</span>
+      </td>
+    </tr>`;
+  });
+
+  const mTotalCost = mEmpCost + mPartCost;
+  const mRate = mSales > 0 ? (mTotalCost / mSales) * 100 : 0;
+
+  document.getElementById('monthlyKpiGrid').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">${y}年${m}月 売上目標計</div>
+      <div class="kpi-value">¥${mSales.toLocaleString()}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">月間人件費見込（社員固定+バイト実績）</div>
+      <div class="kpi-value">¥${mTotalCost.toLocaleString()}</div>
+      <div class="kpi-sub">社員: ¥${mEmpCost.toLocaleString()} / バイト: ¥${mPartCost.toLocaleString()}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">月間人件費率</div>
+      <div class="kpi-value ${mRate > state.config.targetRate ? 'kpi-danger' : 'kpi-success'}">${mRate.toFixed(1)}%</div>
+      <div class="kpi-sub">目標：${state.config.targetRate}%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">月間総労働時間</div>
+      <div class="kpi-value">${mHours.toFixed(1)}h</div>
+    </div>
+  `;
+
+  document.getElementById('monthlyStaffWrap').innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>スタッフ</th><th class="num">出勤日数</th><th class="num">総時間</th><th class="num">深夜時間</th><th class="num">支給見込</th><th>内訳</th></tr></thead>
+      <tbody>${stRows}</tbody>
+    </table>
+  `;
+
+  document.getElementById('monthlyDailyWrap').innerHTML = `
+    <table class="data-table">
+      <thead><tr><th>日付</th><th>メモ</th><th class="num">売上目標</th><th class="num">総時間</th><th class="num">日別人件費</th><th class="num">人件費率</th><th>人員過不足（昼/夜）</th></tr></thead>
+      <tbody>${dRows}</tbody>
+    </table>
+  `;
+}
+
+/* ==================== TAB 5: スタッフ・設定レンダリング ==================== */
+function renderSettingsTab() {
+  // スタッフ一覧
+  let sHtml = `<table class="data-table"><thead><tr><th style="width:65px;">順序</th><th>氏名</th><th>ポジション</th><th>給与設定</th><th>交通費設定</th><th style="width:120px;">操作</th></tr></thead><tbody>`;
+  state.staff.forEach((st, idx) => {
+    const pos = getPosition(st.posId);
+    const dailySal = Math.round((st.monthly || 0) / (state.config.empWorkDays || 22));
+    const dailyTr = Math.round((st.transMonthly || 0) / (state.config.empWorkDays || 22));
+    const payTxt = st.type === 'emp'
+      ? `月給 ¥${(st.monthly || 0).toLocaleString()}（日額換算 ¥${dailySal.toLocaleString()}）`
+      : `時給 ¥${(st.hourly || 0).toLocaleString()}`;
+    const trTxt = st.type === 'emp'
+      ? `月額 ¥${(st.transMonthly || 0).toLocaleString()}（${st.transDailyCalc ? `日割 ¥${dailyTr.toLocaleString()}反映` : '日別非計上'}）`
+      : `¥${(st.transPerDay || 0).toLocaleString()} / 出勤`;
+
+    sHtml += `<tr draggable="true" data-index="${idx}"
+      ondragstart="onStaffDragStart(event, ${idx})"
+      ondragover="onStaffDragOver(event)"
+      ondragleave="onStaffDragLeave(event)"
+      ondrop="onStaffDrop(event, ${idx})"
+      ondragend="onStaffDragEnd(event)">
+      <td>
+        <span class="drag-handle">⋮⋮</span>
+        <button class="sort-btn" onclick="moveStaffOrder(${idx}, -1)">▲</button>
+        <button class="sort-btn" onclick="moveStaffOrder(${idx}, 1)">▼</button>
+      </td>
+      <td><strong>${escapeHtml(st.name)}</strong> ${st.type === 'emp' ? '<span class="emp-badge">社員</span>' : ''}</td>
+      <td><span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span></td>
+      <td>${payTxt}</td>
+      <td>${trTxt}</td>
+      <td>
+        <button class="btn btn-xs" onclick="openStaffModal('${st.id}')">編集</button>
+        <button class="btn btn-xs btn-danger" onclick="deleteStaff('${st.id}')">削除</button>
+      </td>
+    </tr>`;
+  });
+  sHtml += `</tbody></table>`;
+  document.getElementById('staffListWrap').innerHTML = sHtml;
+
+  // ポジション一覧
+  document.getElementById('positionListWrap').innerHTML = state.positions.map(p => `
+    <div style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; background:${p.color}15; border:1px solid ${p.color}55;">
+      <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+      <strong style="color:${p.color};">${escapeHtml(p.name)}</strong>
+      ${state.positions.length > 1 ? `<button class="btn-xs" style="border:none; background:transparent; cursor:pointer; color:var(--text-muted);" onclick="deletePosition('${p.id}')">✕</button>` : ''}
+    </div>
+  `).join('');
+
+  // 必要人数テーブル
+  let rHtml = `<table class="data-table"><thead><tr><th>ポジション</th><th>区分</th>`;
+  TIME_SLOTS.forEach(sl => { rHtml += `<th style="text-align:center;">${sl.label}</th>`; });
+  rHtml += `</tr></thead><tbody>`;
+
+  state.positions.forEach(pos => {
+    ['weekday', 'weekend'].forEach(kind => {
+      rHtml += `<tr>
+        ${kind === 'weekday' ? `<td rowspan="2"><span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span></td>` : ''}
+        <td style="font-weight:700;">${kind === 'weekday' ? '平日' : '金土日'}</td>`;
+      TIME_SLOTS.forEach(sl => {
+        const val = (state.required[pos.id] && state.required[pos.id][sl.id]) ? state.required[pos.id][sl.id][kind] : 0;
+        rHtml += `<td style="text-align:center;">
+          <input type="number" min="0" max="20" value="${val}" style="width:52px; text-align:center; padding:3px; border:1px solid var(--border-strong); border-radius:5px;"
+            onchange="updateRequired('${pos.id}', '${sl.id}', '${kind}', this.value)">
+        </td>`;
+      });
+      rHtml += `</tr>`;
+    });
+  });
+  rHtml += `</tbody></table>`;
+  document.getElementById('requiredTableWrap').innerHTML = rHtml;
+
+  // 店舗基本設定
+  document.getElementById('cfgTargetRate').value = state.config.targetRate;
+  document.getElementById('cfgEmpWorkDays').value = state.config.empWorkDays;
+  document.getElementById('cfgLateRate').value = state.config.lateRate;
+  document.getElementById('cfgLunchSplit').value = state.config.lunchSplit;
+}
+
+/* ==================== シフト編集モーダル ==================== */
+function openShiftModal(staffId, dateStr) {
+  editingCell = { staffId, dateStr };
+  const st = state.staff.find(s => s.id === staffId);
+  const sh = state.shifts[`${staffId}_${dateStr}`];
+  const req = state.requests[`${staffId}_${dateStr}`];
+
+  document.getElementById('shiftModalTitle').textContent = `${st.name} ／ ${dateStr}`;
+
+  const banner = document.getElementById('shiftReqBanner');
+  if (req) {
+    banner.style.display = 'block';
+    const label = req.type === 'any' ? '◎ 終日OK' : (req.type === 'off' ? '× 休み希望' : `時間指定 ${req.start}-${req.end}`);
+    banner.textContent = `スタッフ希望：${label}${req.memo ? `（${req.memo}）` : ''}`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // ポジション選択肢
+  document.getElementById('editPosition').innerHTML = state.positions.map(p =>
+    `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+  ).join('');
+
+  document.getElementById('editStart').value = sh ? sh.start : '10:00';
+  document.getElementById('editEnd').value = sh ? sh.end : '15:00';
+  document.getElementById('editBreak').value = sh ? (sh.breakMin || 0) : 0;
+  document.getElementById('editPosition').value = sh ? (sh.posId || st.posId) : st.posId;
+
+  // シフトプリセット
+  document.getElementById('shiftPresetChips').innerHTML = state.shiftPresets.map(p =>
+    `<button type="button" class="preset-chip" onclick="applyShiftPreset('${p.start}', '${p.end}')">${escapeHtml(p.label)} (${p.start}-${p.end})</button>`
+  ).join('');
+
+  // 休憩プリセット
+  document.getElementById('breakPresetChips').innerHTML = state.breakPresets.map(m =>
+    `<button type="button" class="preset-chip" onclick="document.getElementById('editBreak').value=${m}">${m}分</button>`
+  ).join('');
+
+  openModal('shiftModal');
+}
+
+function applyShiftPreset(start, end) {
+  document.getElementById('editStart').value = start;
+  document.getElementById('editEnd').value = end;
+  autoCalcBreak();
+}
+
+function autoCalcBreak() {
+  const s = timeToHours(document.getElementById('editStart').value);
+  let e = timeToHours(document.getElementById('editEnd').value);
+  if (e <= s) e += 24;
+  const h = e - s;
+  const brk = h > 8 ? 60 : (h > 6 ? 45 : 0);
+  document.getElementById('editBreak').value = brk;
+}
+
+function saveShiftEntry() {
+  const start = document.getElementById('editStart').value;
+  const end = document.getElementById('editEnd').value;
+  if (!start || !end) return alert('開始・終了時刻を入力してください');
+  const breakMin = Number(document.getElementById('editBreak').value) || 0;
+  const posId = document.getElementById('editPosition').value;
+
+  state.shifts[`${editingCell.staffId}_${editingCell.dateStr}`] = { start, end, breakMin, posId };
+  saveState();
+  closeModal('shiftModal');
+  renderAll();
+}
+
+function deleteShiftEntry() {
+  delete state.shifts[`${editingCell.staffId}_${editingCell.dateStr}`];
+  saveState();
+  closeModal('shiftModal');
+  renderAll();
+}
+
+/* ==================== プリセット編集モーダル ==================== */
+function openPresetModal() {
+  renderPresetModalLists();
+  openModal('presetModal');
+}
+
+function renderPresetModalLists() {
+  document.getElementById('shiftPresetEditorList').innerHTML = state.shiftPresets.map((p, i) => `
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="text" class="form-control sp-label" value="${escapeHtml(p.label)}" style="flex:1;" placeholder="名称">
+      <input type="time" class="form-control sp-start" value="${p.start}" step="900">
+      <span>〜</span>
+      <input type="time" class="form-control sp-end" value="${p.end}" step="900">
+      <button class="btn btn-xs btn-danger" onclick="removeShiftPresetRow(${i})">削除</button>
+    </div>
+  `).join('');
+
+  document.getElementById('breakPresetEditorList').innerHTML = state.breakPresets.map((m, i) => `
+    <span class="preset-chip" style="display:inline-flex; align-items:center; gap:5px;">
+      ${m}分
+      <button style="border:none; background:transparent; cursor:pointer; color:var(--danger); font-weight:700;" onclick="removeBreakPresetVal(${i})">✕</button>
+    </span>
+  `).join('');
+}
+
+function addShiftPresetRow() {
+  state.shiftPresets.push({ label: '新規', start: '11:00', end: '16:00' });
+  renderPresetModalLists();
+}
+function removeShiftPresetRow(i) {
+  state.shiftPresets.splice(i, 1);
+  renderPresetModalLists();
+}
+function addBreakPresetVal() {
+  const v = Number(document.getElementById('newBreakPresetVal').value);
+  if (isNaN(v) || v < 0) return;
+  if (!state.breakPresets.includes(v)) {
+    state.breakPresets.push(v);
+    state.breakPresets.sort((a, b) => a - b);
+  }
+  document.getElementById('newBreakPresetVal').value = '';
+  renderPresetModalLists();
+}
+function removeBreakPresetVal(i) {
+  state.breakPresets.splice(i, 1);
+  renderPresetModalLists();
+}
+function savePresetsFromModal() {
+  const labels = document.querySelectorAll('.sp-label');
+  const starts = document.querySelectorAll('.sp-start');
+  const ends = document.querySelectorAll('.sp-end');
+  const updated = [];
+  for (let i = 0; i < labels.length; i++) {
+    if (labels[i].value.trim() && starts[i].value && ends[i].value) {
+      updated.push({ label: labels[i].value.trim(), start: starts[i].value, end: ends[i].value });
+    }
+  }
+  state.shiftPresets = updated;
+  saveState();
+  closeModal('presetModal');
+  showToast('プリセットを保存しました');
+}
+
+/* ==================== スタッフ編集モーダル ==================== */
+function openStaffModal(staffId = null) {
+  document.getElementById('stPos').innerHTML = state.positions.map(p =>
+    `<option value="${p.id}">${escapeHtml(p.name)}</option>`
+  ).join('');
+
+  if (staffId) {
+    const st = state.staff.find(s => s.id === staffId);
+    document.getElementById('staffModalTitle').textContent = 'スタッフ編集';
+    document.getElementById('stId').value = st.id;
+    document.getElementById('stName').value = st.name;
+    document.getElementById('stType').value = st.type;
+    document.getElementById('stPos').value = st.posId;
+    document.getElementById('stHourly').value = st.hourly || 1200;
+    document.getElementById('stMonthly').value = st.monthly || 280000;
+    document.getElementById('stTransPerDay').value = st.transPerDay || 0;
+    document.getElementById('stTransMonthly').value = st.transMonthly || 0;
+    document.getElementById('stTransDailyCalc').checked = !!st.transDailyCalc;
+  } else {
+    document.getElementById('staffModalTitle').textContent = 'スタッフ新規登録';
+    document.getElementById('stId').value = '';
+    document.getElementById('stName').value = '';
+    document.getElementById('stType').value = 'part';
+    document.getElementById('stPos').value = state.positions[0]?.id || 'hall';
+    document.getElementById('stHourly').value = 1200;
+    document.getElementById('stMonthly').value = 280000;
+    document.getElementById('stTransPerDay').value = 500;
+    document.getElementById('stTransMonthly').value = 10000;
+    document.getElementById('stTransDailyCalc').checked = true;
+  }
+  toggleStaffTypeFields();
+  updateEmpDailyPreview();
+  openModal('staffModal');
+}
+
+function toggleStaffTypeFields() {
+  const isEmp = document.getElementById('stType').value === 'emp';
+  document.getElementById('stHourlyWrap').style.display = isEmp ? 'none' : 'flex';
+  document.getElementById('stMonthlyWrap').style.display = isEmp ? 'flex' : 'none';
+  document.getElementById('stTransPartWrap').style.display = isEmp ? 'none' : 'flex';
+  document.getElementById('stTransEmpWrap').style.display = isEmp ? 'flex' : 'none';
+}
+
+function updateEmpDailyPreview() {
+  const m = Number(document.getElementById('stMonthly').value) || 0;
+  const days = Number(state.config.empWorkDays) || 22;
+  document.getElementById('empDailyPreview').textContent = `日額自動換算：¥${Math.round(m / days).toLocaleString()} / 日（${days}日基準）`;
+}
+
+function saveStaff() {
+  const name = document.getElementById('stName').value.trim();
+  if (!name) return alert('氏名を入力してください');
+  const id = document.getElementById('stId').value || ('s' + Date.now());
+  const obj = {
+    id,
+    name,
+    type: document.getElementById('stType').value,
+    posId: document.getElementById('stPos').value,
+    hourly: Number(document.getElementById('stHourly').value) || 0,
+    monthly: Number(document.getElementById('stMonthly').value) || 0,
+    transPerDay: Number(document.getElementById('stTransPerDay').value) || 0,
+    transMonthly: Number(document.getElementById('stTransMonthly').value) || 0,
+    transDailyCalc: document.getElementById('stTransDailyCalc').checked
+  };
+  const idx = state.staff.findIndex(s => s.id === id);
+  if (idx >= 0) state.staff[idx] = obj;
+  else state.staff.push(obj);
+
+  saveState();
+  closeModal('staffModal');
+  renderAll();
+  showToast('スタッフ情報を保存しました');
+}
+
+function deleteStaff(id) {
+  if (!confirm('このスタッフを削除しますか？')) return;
+  state.staff = state.staff.filter(s => s.id !== id);
+  saveState();
+  renderAll();
+}
+
+/* ==================== ドラッグ＆ドロップ並び替え ==================== */
+function onStaffDragStart(e, idx) {
+  dragStaffIndex = idx;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function onStaffDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function onStaffDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+function onStaffDrop(e, targetIdx) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragStaffIndex === null || dragStaffIndex === targetIdx) return;
+  const [moved] = state.staff.splice(dragStaffIndex, 1);
+  state.staff.splice(targetIdx, 0, moved);
+  dragStaffIndex = null;
+  saveState();
+  renderAll();
+}
+function onStaffDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+}
+function moveStaffOrder(idx, delta) {
+  const to = idx + delta;
+  if (to < 0 || to >= state.staff.length) return;
+  const [moved] = state.staff.splice(idx, 1);
+  state.staff.splice(to, 0, moved);
+  saveState();
+  renderAll();
+}
+
+/* ==================== ポジション・設定操作 ==================== */
+function addPosition() {
+  const name = document.getElementById('newPosName').value.trim();
+  const color = document.getElementById('newPosColor').value;
+  if (!name) return;
+  const id = 'pos_' + Date.now();
+  state.positions.push({ id, name, color });
+  state.required[id] = {};
+  TIME_SLOTS.forEach(sl => { state.required[id][sl.id] = { weekday: 0, weekend: 0 }; });
+  document.getElementById('newPosName').value = '';
+  saveState();
+  renderAll();
+  showToast(`ポジション「${name}」を追加しました`);
+}
+
+function deletePosition(posId) {
+  if (!confirm('このポジションを削除しますか？')) return;
+  state.positions = state.positions.filter(p => p.id !== posId);
+  delete state.required[posId];
+  const fallback = state.positions[0].id;
+  state.staff.forEach(s => { if (s.posId === posId) s.posId = fallback; });
+  saveState();
+  renderAll();
+}
+
+function updateRequired(posId, slotId, kind, val) {
+  if (!state.required[posId]) state.required[posId] = {};
+  if (!state.required[posId][slotId]) state.required[posId][slotId] = { weekday: 0, weekend: 0 };
+  state.required[posId][slotId][kind] = Math.max(0, Number(val) || 0);
+  saveState();
+  renderShiftTab();
+  renderStaffingTab();
+}
+
+function saveStoreConfig() {
+  state.config.targetRate = Number(document.getElementById('cfgTargetRate').value) || 28;
+  state.config.empWorkDays = Number(document.getElementById('cfgEmpWorkDays').value) || 22;
+  state.config.lateRate = Number(document.getElementById('cfgLateRate').value) || 25;
+  state.config.lunchSplit = Number(document.getElementById('cfgLunchSplit').value) || 16;
+  saveState();
+  renderAll();
+}
+
+/* ==================== ナビゲーション・ユーティリティ ==================== */
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  if (tabId === 'monthly') renderMonthly();
+  if (tabId === 'staffing') renderStaffingTab();
+  if (tabId === 'requests') renderRequestsTab();
+  if (tabId === 'settings') renderSettingsTab();
+}
+
+function setRangeMode(mode) {
+  currentRangeMode = mode;
+  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.range === mode));
+  renderShiftTab();
+  renderRequestsTab();
+}
+
+function changeBaseDate(val) {
+  if (!val) return;
+  baseDateStr = val;
+  renderShiftTab();
+  renderRequestsTab();
+}
+
+function movePeriod(dir) {
+  if (currentRangeMode === 'week') {
+    baseDateStr = addDays(baseDateStr, dir * 7);
+  } else if (currentRangeMode === 'half') {
+    const d = parseDate(baseDateStr);
+    if (dir > 0) {
+      baseDateStr = d.getDate() <= 15
+        ? formatDate(new Date(d.getFullYear(), d.getMonth(), 16))
+        : formatDate(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+    } else {
+      baseDateStr = d.getDate() > 15
+        ? formatDate(new Date(d.getFullYear(), d.getMonth(), 1))
+        : formatDate(new Date(d.getFullYear(), d.getMonth() - 1, 16));
+    }
+  } else {
+    const d = parseDate(baseDateStr);
+    baseDateStr = formatDate(new Date(d.getFullYear(), d.getMonth() + dir, 1));
+  }
+  renderShiftTab();
+  renderRequestsTab();
+}
+
+function goToday() {
+  baseDateStr = formatDate(new Date());
+  renderShiftTab();
+  renderRequestsTab();
+}
+
+function jumpToStaffing(dateStr) {
+  staffingDateStr = dateStr;
+  switchTab('staffing');
+}
+
+function setStaffingDate(val) {
+  if (!val) return;
+  staffingDateStr = val;
+  renderStaffingTab();
+}
+
+function moveStaffingDate(delta) {
+  staffingDateStr = addDays(staffingDateStr, delta);
+  renderStaffingTab();
+}
+
+function togglePmViewMode() {
+  pmViewMode = pmViewMode === 'time' ? 'pos' : 'time';
+  renderShiftTab();
+}
+
+function updateDayMemo(d, val) {
+  if (val.trim()) state.dayMemos[d] = val.trim();
+  else delete state.dayMemos[d];
+  saveState();
+}
+
+function updateDaySales(d, val) {
+  state.sales[d] = Math.max(0, Number(val) || 0);
+  saveState();
+  renderShiftTab();
+}
+
+function toggleDistributeMode() {
+  document.body.classList.toggle('distribute-mode', document.getElementById('distributeToggle').checked);
+}
+
+function copyLineText() {
+  const dates = getDateList();
+  let lines = [`【シフト表】${dates[0]} 〜 ${dates[dates.length - 1]}`];
+  dates.forEach(d => {
+    const dt = parseDate(d);
+    const memo = state.dayMemos[d] ? ` (${state.dayMemos[d]})` : '';
+    lines.push(`\n■ ${dt.getMonth() + 1}/${dt.getDate()}(${DAYS_JP[dt.getDay()]})${memo}`);
+    let hasAny = false;
+    state.staff.forEach(st => {
+      const sh = state.shifts[`${st.id}_${d}`];
+      if (sh) {
+        const pos = getPosition(sh.posId || st.posId);
+        lines.push(`・[${pos.name}] ${st.name}: ${sh.start}-${sh.end}`);
+        hasAny = true;
+      }
+    });
+    if (!hasAny) lines.push('・シフトなし');
+  });
+  navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    showToast('LINE共有用シフトテキストをコピーしました');
+  });
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `shiftcraft_backup_${formatDate(new Date())}.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (!parsed.staff || !parsed.positions) throw new Error('invalid');
+      state = parsed;
+      saveState();
+      renderAll();
+      showToast('JSONデータを読み込みました');
+    } catch (err) {
+      alert('JSONファイルの形式が正しくありません');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function resetAllData() {
+  if (!confirm('すべてのデータを初期サンプルに戻しますか？')) return;
+  state = createDefaultState();
+  saveState();
+  renderAll();
+  showToast('初期サンプルデータにリセットしました');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function renderAll() {
+  renderShiftTab();
+  renderStaffingTab();
+  renderRequestsTab();
+  renderSettingsTab();
+}
+
+// 初期化
+loadState();
+renderAll();
+</script>
+</body>
+</html>
