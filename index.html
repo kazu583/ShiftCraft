@@ -57,11 +57,7 @@
     top: 0;
     z-index: 50;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .brand-logo {
     background: var(--primary);
     color: #fff;
@@ -73,13 +69,7 @@
   }
   .brand-title { font-weight: 700; font-size: 15px; }
   .brand-sub { font-size: 11px; color: var(--text-muted); }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   /* Buttons & Controls */
   .btn {
@@ -99,17 +89,9 @@
     white-space: nowrap;
   }
   .btn:hover { background: var(--surface-2); }
-  .btn-primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
   .btn-primary:hover { background: var(--primary-hover); }
-  .btn-danger {
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
-    color: var(--danger);
-  }
+  .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
   .btn-danger:hover { background: #fee2e2; }
   .btn-sm { padding: 4px 8px; font-size: 11px; }
   .btn-xs { padding: 2px 6px; font-size: 10px; border-radius: 5px; }
@@ -151,17 +133,10 @@
     transition: all 0.15s;
   }
   .tab-btn:hover { color: var(--text); }
-  .tab-btn.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
   /* Main Container */
-  main {
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 16px 18px 40px;
-  }
+  main { max-width: 1600px; margin: 0 auto; padding: 16px 18px 40px; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
@@ -212,12 +187,7 @@
     gap: 10px;
     margin-bottom: 12px;
   }
-  .toolbar-group {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
+  .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .seg-control {
     display: inline-flex;
     background: var(--surface-2);
@@ -277,15 +247,8 @@
     max-width: 220px;
     text-align: left !important;
   }
-  thead .sticky-col {
-    z-index: 20;
-    background: var(--surface-2);
-  }
-  tfoot .sticky-col {
-    z-index: 15;
-    background: var(--surface-2);
-    font-weight: 700;
-  }
+  thead .sticky-col { z-index: 20; background: var(--surface-2); }
+  tfoot .sticky-col { z-index: 15; background: var(--surface-2); font-weight: 700; }
 
   .day-col { min-width: 96px; }
   .col-sat { background: var(--sat-bg) !important; }
@@ -332,18 +295,8 @@
   .date-header-btn:hover { background: rgba(37, 99, 235, 0.12); color: var(--primary); }
 
   /* Staff cell layout */
-  .staff-cell-inner {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .drag-handle {
-    cursor: grab;
-    color: var(--text-muted);
-    font-size: 13px;
-    padding: 0 2px;
-    user-select: none;
-  }
+  .staff-cell-inner { display: flex; align-items: center; gap: 5px; }
+  .drag-handle { cursor: grab; color: var(--text-muted); font-size: 13px; padding: 0 2px; user-select: none; }
   .drag-handle:active { cursor: grabbing; }
   .pos-badge {
     display: inline-block;
@@ -354,19 +307,8 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .staff-name-wrap {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-  }
-  .staff-name-text {
-    font-weight: 700;
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+  .staff-name-wrap { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .staff-name-text { font-weight: 700; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .emp-badge {
     margin-left: 8px;
     font-size: 10px;
@@ -377,12 +319,7 @@
     border-radius: 4px;
     flex-shrink: 0;
   }
-  .sort-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    margin-left: auto;
-  }
+  .sort-btns { display: flex; flex-direction: column; gap: 1px; margin-left: auto; }
   .sort-btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
@@ -396,22 +333,10 @@
   .sort-btn:hover { background: var(--primary-light); color: var(--primary); }
 
   /* Shift Cell */
-  .shift-cell {
-    cursor: pointer;
-    transition: background 0.12s;
-    height: 52px;
-    position: relative;
-  }
+  .shift-cell { cursor: pointer; transition: background 0.12s; height: 52px; position: relative; }
   .shift-cell:hover { background: var(--primary-light) !important; }
-  .shift-time {
-    font-weight: 700;
-    font-size: 11.5px;
-    color: var(--text);
-  }
-  .shift-hours {
-    font-size: 10.5px;
-    color: var(--text-muted);
-  }
+  .shift-time { font-weight: 700; font-size: 11.5px; color: var(--text); }
+  .shift-hours { font-size: 10.5px; color: var(--text-muted); }
   .shift-req-hint {
     font-size: 10px;
     color: var(--info);
@@ -431,12 +356,7 @@
   }
 
   /* Footer Plus/Minus Row */
-  .pm-split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3px;
-    cursor: pointer;
-  }
+  .pm-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; cursor: pointer; }
   .pm-badge {
     font-size: 10px;
     font-weight: 800;
@@ -450,11 +370,7 @@
     transition: transform 0.1s;
   }
   .pm-badge:hover { transform: scale(1.04); }
-  .pm-sub-lbl {
-    font-size: 8.5px;
-    font-weight: 600;
-    opacity: 0.85;
-  }
+  .pm-sub-lbl { font-size: 8.5px; font-weight: 600; opacity: 0.85; }
   .pm-ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
   .pm-over { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
   .pm-ng { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
@@ -472,16 +388,8 @@
   tr.drag-over td { border-top: 2px solid var(--primary) !important; }
 
   /* Timeline / Gantt */
-  .gantt-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-  }
-  .gantt-table th, .gantt-table td {
-    border: 1px solid var(--border);
-    padding: 4px 2px;
-    text-align: center;
-  }
+  .gantt-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .gantt-table th, .gantt-table td { border: 1px solid var(--border); padding: 4px 2px; text-align: center; }
   .gantt-table th { background: var(--surface-2); font-weight: 700; }
   .gantt-name { text-align: left !important; padding: 4px 8px !important; white-space: nowrap; min-width: 150px; }
   .gantt-bar-on { background: #3b82f6; color: #fff; font-weight: 700; }
@@ -501,11 +409,7 @@
   .diff-over { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
 
   /* Forms & Grid */
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
   .form-group { display: flex; flex-direction: column; gap: 4px; }
   .form-group label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
   .form-control {
@@ -516,6 +420,29 @@
     background: #fff;
   }
   .form-control:focus { outline: none; border-color: var(--primary); }
+
+  /* Slot Header Editor */
+  .slot-th-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .slot-time-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .slot-num-input {
+    width: 44px;
+    padding: 2px 3px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: #fff;
+  }
 
   /* Modal */
   .modal-backdrop {
@@ -533,7 +460,7 @@
     background: var(--surface);
     border-radius: 12px;
     width: 100%;
-    max-width: 520px;
+    max-width: 540px;
     max-height: 90vh;
     overflow-y: auto;
     box-shadow: 0 20px 40px rgba(0,0,0,0.2);
@@ -548,12 +475,7 @@
     border-bottom: 1px solid var(--border);
   }
   .modal-title { font-size: 15px; font-weight: 800; }
-  .preset-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
+  .preset-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
   .preset-chip {
     border: 1px solid var(--border-strong);
     background: var(--surface-2);
@@ -562,20 +484,26 @@
     font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .preset-chip:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .chip-del-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
+  .chip-del-btn:hover { color: var(--danger); }
 
   /* Simple Data Table */
-  table.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  table.data-table th, table.data-table td {
-    border: 1px solid var(--border);
-    padding: 7px 9px;
-    text-align: left;
-  }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
   table.data-table th { background: var(--surface-2); font-weight: 700; }
   .num { text-align: right !important; font-variant-numeric: tabular-nums; }
 
@@ -685,7 +613,7 @@
           <button class="btn btn-sm" onclick="moveStaffingDate(1)">翌日 ▶</button>
           <span id="staffingDayLabel" style="font-weight:700; font-size:13px;"></span>
         </div>
-        <button class="btn btn-sm" onclick="switchTab('settings')">必要人数を設定</button>
+        <button class="btn btn-sm" onclick="switchTab('settings')">時間帯・必要人数を設定</button>
       </div>
 
       <div class="kpi-grid" id="staffingSummaryCards"></div>
@@ -757,8 +685,11 @@
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">時間帯別・ポジション別 必要人数設定</div>
-        <div style="font-size:11.5px; color:var(--text-muted);">ここで設定した人数を基準に「プラマイ（+何人 / -何人）」を自動判定します。</div>
+        <div>
+          <div class="card-title">時間帯別・ポジション別 必要人数設定</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">列の開始〜終了時刻（0.5時間単位可）も自由に変更・追加・削除できます。</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addTimeSlot()">＋ 時間帯を追加</button>
       </div>
       <div class="table-wrap" id="requiredTableWrap"></div>
     </div>
@@ -782,7 +713,7 @@
         </div>
         <div class="form-group">
           <label>昼 / 夜の境界時刻（時）</label>
-          <input type="number" id="cfgLunchSplit" class="form-control" min="13" max="18" onchange="saveStoreConfig()">
+          <input type="number" id="cfgLunchSplit" class="form-control" min="12" max="19" step="0.5" onchange="saveStoreConfig()">
         </div>
       </div>
       <div style="margin-top:14px; text-align:right;">
@@ -826,8 +757,13 @@
     </div>
 
     <div class="form-group" style="margin-bottom:14px;">
-      <label>休憩時間クイック入力プリセット</label>
+      <label>休憩時間クイック入力プリセット（クリックで反映 / ✕で削除 / 下から自由に追加）</label>
       <div class="preset-wrap" id="breakPresetChips"></div>
+      <div style="display:flex; gap:6px; margin-top:7px; align-items:center;">
+        <input type="number" id="inlineBreakPresetInput" class="form-control" style="width:110px; padding:4px 8px; font-size:12px;" min="0" max="240" step="5" placeholder="例: 15, 75">
+        <span style="font-size:11.5px; color:var(--text-muted);">分</span>
+        <button type="button" class="btn btn-sm" onclick="addInlineBreakPreset()">＋ プリセット追加</button>
+      </div>
     </div>
 
     <div style="display:flex; justify-content:space-between; gap:8px;">
@@ -944,7 +880,7 @@
     <h4 style="font-size:12.5px; margin-bottom:6px;">休憩時間プリセット（分）</h4>
     <div id="breakPresetEditorList" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
     <div style="display:flex; gap:6px; margin-bottom:14px;">
-      <input type="number" id="newBreakPresetVal" class="form-control" style="width:100px;" placeholder="例: 30" step="15">
+      <input type="number" id="newBreakPresetVal" class="form-control" style="width:100px;" placeholder="例: 30" step="5">
       <button class="btn btn-sm" onclick="addBreakPresetVal()">＋ 休憩プリセット追加</button>
     </div>
 
@@ -958,17 +894,16 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'shiftcraft_v3_data';
+const STORAGE_KEY = 'shiftcraft_v4_data';
 const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
-// 時間帯スロット（人員過不足チェック用）
-const TIME_SLOTS = [
-  { id: '10-12', label: '10-12時', start: 10, end: 12, period: 'lunch' },
-  { id: '12-14', label: '12-14時', start: 12, end: 14, period: 'lunch' },
-  { id: '14-17', label: '14-17時', start: 14, end: 17, period: 'lunch' },
-  { id: '17-19', label: '17-19時', start: 17, end: 19, period: 'dinner' },
-  { id: '19-22', label: '19-22時', start: 19, end: 22, period: 'dinner' },
-  { id: '22-24', label: '22-24時', start: 22, end: 24, period: 'dinner' }
+const DEFAULT_TIME_SLOTS = [
+  { id: 'slot_1', start: 10, end: 12 },
+  { id: 'slot_2', start: 12, end: 14 },
+  { id: 'slot_3', start: 14, end: 17 },
+  { id: 'slot_4', start: 17, end: 19 },
+  { id: 'slot_5', start: 19, end: 22 },
+  { id: 'slot_6', start: 22, end: 24 }
 ];
 
 let state = null;
@@ -1006,6 +941,11 @@ function getMonday(str) {
   return formatDate(d);
 }
 
+function formatSlotLabel(slot) {
+  const fmt = h => (Number.isInteger(h) ? `${h}` : `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`);
+  return `${fmt(slot.start)}-${fmt(slot.end)}時`;
+}
+
 function createDefaultState() {
   const today = formatDate(new Date());
   const mon = getMonday(today);
@@ -1014,7 +954,6 @@ function createDefaultState() {
   const dayMemos = {};
   const requests = {};
 
-  // 1週間分のサンプルデータ
   for (let i = 0; i < 7; i++) {
     const dStr = addDays(mon, i);
     const dow = parseDate(dStr).getDay();
@@ -1023,14 +962,12 @@ function createDefaultState() {
     if (dow === 5) dayMemos[dStr] = '団体12名予約';
     if (dow === 6) dayMemos[dStr] = 'ランチ貸切あり';
 
-    shifts[`s1_${dStr}`] = dow === 2 ? null : { start: '10:00', end: '20:00', breakMin: 60, posId: 'kitchen' };
-    shifts[`s2_${dStr}`] = dow === 3 ? null : { start: '13:00', end: '23:00', breakMin: 60, posId: 'hall' };
+    if (dow !== 2) shifts[`s1_${dStr}`] = { start: '10:00', end: '20:00', breakMin: 60, posId: 'kitchen' };
+    if (dow !== 3) shifts[`s2_${dStr}`] = { start: '13:00', end: '23:00', breakMin: 60, posId: 'hall' };
     if (dow !== 1) shifts[`s3_${dStr}`] = { start: '10:30', end: '15:00', breakMin: 0, posId: 'hall' };
     if (dow !== 0) shifts[`s4_${dStr}`] = { start: '17:30', end: '22:30', breakMin: 0, posId: 'kitchen' };
     if (isWeekend || dow === 3) shifts[`s5_${dStr}`] = { start: '18:00', end: '23:00', breakMin: 0, posId: 'hall' };
     if (isWeekend) shifts[`s6_${dStr}`] = { start: '11:00', end: '15:00', breakMin: 0, posId: 'kitchen' };
-
-    Object.keys(shifts).forEach(k => { if (!shifts[k]) delete shifts[k]; });
   }
 
   requests[`s3_${addDays(mon, 1)}`] = { type: 'off', start: '', end: '', memo: '通院のため' };
@@ -1043,6 +980,7 @@ function createDefaultState() {
       lateRate: 25,
       lunchSplit: 16
     },
+    timeSlots: JSON.parse(JSON.stringify(DEFAULT_TIME_SLOTS)),
     positions: [
       { id: 'kitchen', name: 'キッチン', color: '#ea580c' },
       { id: 'hall', name: 'ホール', color: '#2563eb' }
@@ -1055,23 +993,22 @@ function createDefaultState() {
       { id: 's5', name: '伊藤 葵', type: 'part', posId: 'hall', hourly: 1180, monthly: 0, transPerDay: 500, transMonthly: 0, transDailyCalc: false },
       { id: 's6', name: '渡辺 陸', type: 'part', posId: 'kitchen', hourly: 1200, monthly: 0, transPerDay: 300, transMonthly: 0, transDailyCalc: false }
     ],
-    // 必要人数 required[posId][slotId] = { weekday: n, weekend: n }
     required: {
       kitchen: {
-        '10-12': { weekday: 1, weekend: 2 },
-        '12-14': { weekday: 2, weekend: 2 },
-        '14-17': { weekday: 1, weekend: 1 },
-        '17-19': { weekday: 2, weekend: 2 },
-        '19-22': { weekday: 2, weekend: 2 },
-        '22-24': { weekday: 1, weekend: 1 }
+        slot_1: { weekday: 1, weekend: 2 },
+        slot_2: { weekday: 2, weekend: 2 },
+        slot_3: { weekday: 1, weekend: 1 },
+        slot_4: { weekday: 2, weekend: 2 },
+        slot_5: { weekday: 2, weekend: 2 },
+        slot_6: { weekday: 1, weekend: 1 }
       },
       hall: {
-        '10-12': { weekday: 1, weekend: 1 },
-        '12-14': { weekday: 2, weekend: 2 },
-        '14-17': { weekday: 1, weekend: 1 },
-        '17-19': { weekday: 2, weekend: 2 },
-        '19-22': { weekday: 2, weekend: 3 },
-        '22-24': { weekday: 1, weekend: 2 }
+        slot_1: { weekday: 1, weekend: 1 },
+        slot_2: { weekday: 2, weekend: 2 },
+        slot_3: { weekday: 1, weekend: 1 },
+        slot_4: { weekday: 2, weekend: 2 },
+        slot_5: { weekday: 2, weekend: 3 },
+        slot_6: { weekday: 1, weekend: 2 }
       }
     },
     shiftPresets: [
@@ -1094,6 +1031,9 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       state = JSON.parse(raw);
+      if (!Array.isArray(state.timeSlots) || state.timeSlots.length === 0) {
+        state.timeSlots = JSON.parse(JSON.stringify(DEFAULT_TIME_SLOTS));
+      }
       return;
     }
   } catch (e) {}
@@ -1130,7 +1070,6 @@ function calcShiftMetrics(shift, staff) {
   const breakH = (Number(shift.breakMin) || 0) / 60;
   const workHours = Math.max(0, rawHours - breakH);
 
-  // 22:00以降の深夜時間（簡易的に休憩は日中消化とみなす）
   const lateStart = Math.max(s, 22);
   const lateEnd = Math.min(e, 29);
   const lateHours = Math.max(0, lateEnd - lateStart);
@@ -1188,9 +1127,10 @@ function getRequiredCount(posId, slotId, dateStr) {
   return Number(isWeekend ? posReq[slotId].weekend : posReq[slotId].weekday) || 0;
 }
 
-// 特定日のスロット・ポジション別の実配置人数
 function getAssignedCount(dateStr, posId, slot) {
   let count = 0;
+  const slotDur = Math.max(0.5, slot.end - slot.start);
+  const threshold = Math.min(1, slotDur * 0.5); // スロットの半分以上または1時間以上重複でカウント
   state.staff.forEach(st => {
     const sh = state.shifts[`${st.id}_${dateStr}`];
     if (!sh) return;
@@ -1199,24 +1139,21 @@ function getAssignedCount(dateStr, posId, slot) {
     let s = timeToHours(sh.start);
     let e = timeToHours(sh.end);
     if (e <= s) e += 24;
-    // スロットの中間時点で出勤しているか（または1時間以上重複）
     const overlap = Math.min(e, slot.end) - Math.max(s, slot.start);
-    if (overlap >= 1) count++;
+    if (overlap >= threshold) count++;
   });
   return count;
 }
 
-// 1日の過不足サマリー計算（昼/夜、およびポジション別）
-// 各スロットで diff = actual - req を求め、最悪不足(minDiff < 0)と最大余剰(maxDiff > 0)を算出
 function calcDayPlusMinus(dateStr) {
   const splitHour = Number(state.config.lunchSplit) || 16;
 
   function evalFilter(slotFilterFn, posFilterFn) {
-    let minDiff = 0; // 負の値（不足の最大）
-    let maxDiff = 0; // 正の値（余剰の最大）
+    let minDiff = 0;
+    let maxDiff = 0;
     const details = [];
 
-    TIME_SLOTS.filter(slotFilterFn).forEach(slot => {
+    state.timeSlots.filter(slotFilterFn).forEach(slot => {
       state.positions.filter(posFilterFn).forEach(pos => {
         const req = getRequiredCount(pos.id, slot.id, dateStr);
         const act = getAssignedCount(dateStr, pos.id, slot);
@@ -1224,7 +1161,7 @@ function calcDayPlusMinus(dateStr) {
         if (diff < minDiff) minDiff = diff;
         if (diff > maxDiff) maxDiff = diff;
         if (diff !== 0) {
-          details.push(`${slot.label} ${pos.name}: ${diff > 0 ? '+' + diff : diff}人`);
+          details.push(`${formatSlotLabel(slot)} ${pos.name}: ${diff > 0 ? '+' + diff : diff}人`);
         }
       });
     });
@@ -1260,10 +1197,7 @@ function renderShiftTab() {
   document.getElementById('baseDateInput').value = baseDateStr;
   const dates = getDateList();
 
-  let totalSales = 0;
-  let totalCost = 0;
-  let totalHours = 0;
-
+  let totalSales = 0, totalCost = 0, totalHours = 0;
   const dayTotals = {};
   dates.forEach(d => {
     const sVal = Number(state.sales[d]) || 0;
@@ -1288,7 +1222,6 @@ function renderShiftTab() {
   const salesPerHour = totalHours > 0 ? Math.round(totalSales / totalHours) : 0;
   const isRateOver = laborRate > (Number(state.config.targetRate) || 28);
 
-  // KPI
   document.getElementById('shiftKpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">期間売上目標合計</div>
@@ -1312,10 +1245,9 @@ function renderShiftTab() {
     </div>
   `;
 
-  // Table HTML
   let html = `<table class="shift-table"><thead>`;
 
-  // 行1: フリーワードメモ行
+  // メモ行
   html += `<tr><th class="sticky-col" style="font-size:11px; color:var(--text-muted);">日別メモ（イベント・予約等）</th>`;
   dates.forEach(d => {
     const dow = parseDate(d).getDay();
@@ -1327,7 +1259,7 @@ function renderShiftTab() {
   });
   html += `<th style="min-width:65px; background:var(--surface-2);">合計</th></tr>`;
 
-  // 行2: 日付ヘッダー
+  // 日付行
   html += `<tr><th class="sticky-col">スタッフ（左:ポジション / 右:社員）</th>`;
   dates.forEach(d => {
     const dt = parseDate(d);
@@ -1342,7 +1274,7 @@ function renderShiftTab() {
   });
   html += `<th style="background:var(--surface-2);">時間</th></tr>`;
 
-  // 行3: 売上目標（配布モード時は非表示）
+  // 売上目標行
   html += `<tr class="hide-in-dist"><th class="sticky-col" style="font-size:11px;">日別 売上目標（円）</th>`;
   dates.forEach(d => {
     const dow = parseDate(d).getDay();
@@ -1365,7 +1297,6 @@ function renderShiftTab() {
       ondrop="onStaffDrop(event, ${idx})"
       ondragend="onStaffDragEnd(event)">`;
 
-    // 左端スタッフ列：左にポジション、右にスペースをあけて社員マーク
     html += `<td class="sticky-col">
       <div class="staff-cell-inner">
         <span class="drag-handle" title="ドラッグで並び替え">⋮⋮</span>
@@ -1409,14 +1340,12 @@ function renderShiftTab() {
 
   html += `</tbody><tfoot>`;
 
-  // フッター1: 合計時間
+  // 合計時間
   html += `<tr><td class="sticky-col">合計時間</td>`;
-  dates.forEach(d => {
-    html += `<td style="font-weight:700;">${dayTotals[d].hours.toFixed(1)}h</td>`;
-  });
+  dates.forEach(d => { html += `<td style="font-weight:700;">${dayTotals[d].hours.toFixed(1)}h</td>`; });
   html += `<td style="font-weight:800;">${totalHours.toFixed(1)}h</td></tr>`;
 
-  // フッター2: プラマイ（+何人 / -何人 2分割表示・配布モード時は非表示）
+  // プラマイ行
   const pmLabelA = pmViewMode === 'time' ? '昼' : (state.positions[0]?.name || 'キッチン');
   const pmLabelB = pmViewMode === 'time' ? '夜' : (state.positions[1]?.name || 'ホール');
   html += `<tr class="hide-in-dist">
@@ -1448,7 +1377,7 @@ function renderShiftTab() {
   });
   html += `<td style="font-size:10px; color:var(--text-muted);">クリックで<br>詳細</td></tr>`;
 
-  // フッター3: 人件費＆人件費率（配布モード時は非表示）
+  // 人件費 / 人件費率
   html += `<tr class="hide-in-dist"><td class="sticky-col">人件費 / 人件費率</td>`;
   dates.forEach(d => {
     const t = dayTotals[d];
@@ -1475,7 +1404,6 @@ function renderStaffingTab() {
 
   const pm = calcDayPlusMinus(staffingDateStr);
 
-  // 上部サマリーカード
   document.getElementById('staffingSummaryCards').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">昼の過不足（〜${state.config.lunchSplit}時）</div>
@@ -1501,12 +1429,12 @@ function renderStaffingTab() {
 
   // ポジション別・時間帯別マトリクス
   let mHtml = `<table class="data-table"><thead><tr><th>ポジション</th>`;
-  TIME_SLOTS.forEach(sl => { mHtml += `<th style="text-align:center;">${sl.label}</th>`; });
+  state.timeSlots.forEach(sl => { mHtml += `<th style="text-align:center;">${formatSlotLabel(sl)}</th>`; });
   mHtml += `</tr></thead><tbody>`;
 
   state.positions.forEach(pos => {
     mHtml += `<tr><td><span class="pos-badge" style="background:${pos.color}18; color:${pos.color}; border:1px solid ${pos.color}44;">${escapeHtml(pos.name)}</span></td>`;
-    TIME_SLOTS.forEach(sl => {
+    state.timeSlots.forEach(sl => {
       const req = getRequiredCount(pos.id, sl.id, staffingDateStr);
       const act = getAssignedCount(staffingDateStr, pos.id, sl);
       const diff = act - req;
@@ -1522,7 +1450,7 @@ function renderStaffingTab() {
   mHtml += `</tbody></table>`;
   document.getElementById('staffingMatrixWrap').innerHTML = mHtml;
 
-  // ガントチャート（10時〜23時）
+  // ガントチャート
   const hours = [];
   for (let h = 10; h <= 23; h++) hours.push(h);
 
@@ -1549,16 +1477,11 @@ function renderStaffingTab() {
         if (e <= s) e += 24;
         if (h >= s && h < e) on = true;
       }
-      if (on) {
-        gHtml += `<td class="${h >= 22 ? 'gantt-bar-late' : 'gantt-bar-on'}">●</td>`;
-      } else {
-        gHtml += `<td></td>`;
-      }
+      gHtml += on ? `<td class="${h >= 22 ? 'gantt-bar-late' : 'gantt-bar-on'}">●</td>` : `<td></td>`;
     });
     gHtml += `<td style="font-weight:700;">${m.workHours > 0 ? m.workHours.toFixed(1) + 'h' : '-'}</td></tr>`;
   });
 
-  // 時間帯別合計人数行
   gHtml += `<tr style="background:var(--surface-2); font-weight:700;"><td class="gantt-name">時間帯別 合計人数</td>`;
   hours.forEach(h => {
     let cnt = 0;
@@ -1572,8 +1495,7 @@ function renderStaffingTab() {
     });
     gHtml += `<td>${cnt}</td>`;
   });
-  gHtml += `<td>-</td></tr>`;
-  gHtml += `</tbody></table>`;
+  gHtml += `<td>-</td></tr></tbody></table>`;
   document.getElementById('staffingGanttWrap').innerHTML = gHtml;
 }
 
@@ -1636,16 +1558,13 @@ function toggleReqTimeFields() {
 function saveReqEntry() {
   const key = `${editingReq.staffId}_${editingReq.dateStr}`;
   const type = document.getElementById('reqType').value;
-  if (!type) {
-    delete state.requests[key];
-  } else {
-    state.requests[key] = {
-      type,
-      start: document.getElementById('reqStart').value,
-      end: document.getElementById('reqEnd').value,
-      memo: document.getElementById('reqMemo').value.trim()
-    };
-  }
+  if (!type) delete state.requests[key];
+  else state.requests[key] = {
+    type,
+    start: document.getElementById('reqStart').value,
+    end: document.getElementById('reqEnd').value,
+    memo: document.getElementById('reqMemo').value.trim()
+  };
   saveState();
   closeModal('reqModal');
   renderAll();
@@ -1658,7 +1577,7 @@ function applyRequestsToShift() {
   state.staff.forEach(st => {
     dates.forEach(d => {
       const key = `${st.id}_${d}`;
-      if (state.shifts[key]) return; // 既に入力済みならスキップ
+      if (state.shifts[key]) return;
       const req = state.requests[key];
       if (!req || req.type === 'off') return;
       if (req.type === 'time' && req.start && req.end) {
@@ -1680,9 +1599,7 @@ function applyRequestsToShift() {
 /* ==================== TAB 4: 月間集計レンダリング ==================== */
 function renderMonthly() {
   const monthInput = document.getElementById('monthlyMonthInput');
-  if (!monthInput.value) {
-    monthInput.value = baseDateStr.slice(0, 7);
-  }
+  if (!monthInput.value) monthInput.value = baseDateStr.slice(0, 7);
   const [y, m] = monthInput.value.split('-').map(Number);
   const lastDay = new Date(y, m, 0).getDate();
   const monthDates = [];
@@ -1690,12 +1607,7 @@ function renderMonthly() {
     monthDates.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
   }
 
-  let mSales = 0;
-  let mEmpCost = 0;
-  let mPartCost = 0;
-  let mHours = 0;
-
-  // スタッフ別集計
+  let mSales = 0, mEmpCost = 0, mPartCost = 0, mHours = 0;
   let stRows = '';
   state.staff.forEach(st => {
     let days = 0, hours = 0, lateH = 0, shiftCostSum = 0;
@@ -1711,8 +1623,7 @@ function renderMonthly() {
     });
     mHours += hours;
 
-    let payEst = 0;
-    let payNote = '';
+    let payEst = 0, payNote = '';
     if (st.type === 'emp') {
       payEst = (Number(st.monthly) || 0) + (Number(st.transMonthly) || 0);
       mEmpCost += payEst;
@@ -1737,7 +1648,6 @@ function renderMonthly() {
     </tr>`;
   });
 
-  // 日別推移
   let dRows = '';
   monthDates.forEach(d => {
     const dt = parseDate(d);
@@ -1856,9 +1766,21 @@ function renderSettingsTab() {
     </div>
   `).join('');
 
-  // 必要人数テーブル
+  // 必要人数テーブル（時間帯の開始・終了を編集＆削除可能）
   let rHtml = `<table class="data-table"><thead><tr><th>ポジション</th><th>区分</th>`;
-  TIME_SLOTS.forEach(sl => { rHtml += `<th style="text-align:center;">${sl.label}</th>`; });
+  state.timeSlots.forEach((sl, idx) => {
+    rHtml += `<th style="text-align:center; min-width:125px;">
+      <div class="slot-th-box">
+        <div class="slot-time-row">
+          <input type="number" class="slot-num-input" min="0" max="28" step="0.5" value="${sl.start}" onchange="updateTimeSlot(${idx}, 'start', this.value)" title="開始時刻">
+          <span>〜</span>
+          <input type="number" class="slot-num-input" min="0.5" max="29" step="0.5" value="${sl.end}" onchange="updateTimeSlot(${idx}, 'end', this.value)" title="終了時刻">
+          <span style="font-size:10px;">時</span>
+        </div>
+        ${state.timeSlots.length > 1 ? `<button class="btn btn-xs btn-danger" onclick="deleteTimeSlot(${idx})" title="この時間帯を削除">✕ 削除</button>` : ''}
+      </div>
+    </th>`;
+  });
   rHtml += `</tr></thead><tbody>`;
 
   state.positions.forEach(pos => {
@@ -1866,10 +1788,10 @@ function renderSettingsTab() {
       rHtml += `<tr>
         ${kind === 'weekday' ? `<td rowspan="2"><span class="pos-badge" style="background:${pos.color}18; color:${pos.color};">${escapeHtml(pos.name)}</span></td>` : ''}
         <td style="font-weight:700;">${kind === 'weekday' ? '平日' : '金土日'}</td>`;
-      TIME_SLOTS.forEach(sl => {
+      state.timeSlots.forEach(sl => {
         const val = (state.required[pos.id] && state.required[pos.id][sl.id]) ? state.required[pos.id][sl.id][kind] : 0;
         rHtml += `<td style="text-align:center;">
-          <input type="number" min="0" max="20" value="${val}" style="width:52px; text-align:center; padding:3px; border:1px solid var(--border-strong); border-radius:5px;"
+          <input type="number" min="0" max="20" value="${val}" style="width:54px; text-align:center; padding:3px; border:1px solid var(--border-strong); border-radius:5px;"
             onchange="updateRequired('${pos.id}', '${sl.id}', '${kind}', this.value)">
         </td>`;
       });
@@ -1884,6 +1806,45 @@ function renderSettingsTab() {
   document.getElementById('cfgEmpWorkDays').value = state.config.empWorkDays;
   document.getElementById('cfgLateRate').value = state.config.lateRate;
   document.getElementById('cfgLunchSplit').value = state.config.lunchSplit;
+}
+
+/* ==================== 時間帯区分の追加・編集・削除 ==================== */
+function addTimeSlot() {
+  const last = state.timeSlots[state.timeSlots.length - 1];
+  const newStart = last ? Math.min(23, last.end) : 10;
+  const newEnd = Math.min(29, newStart + 2);
+  const newId = 'slot_' + Date.now();
+  state.timeSlots.push({ id: newId, start: newStart, end: newEnd });
+  state.positions.forEach(p => {
+    if (!state.required[p.id]) state.required[p.id] = {};
+    state.required[p.id][newId] = { weekday: 1, weekend: 1 };
+  });
+  saveState();
+  renderAll();
+  showToast(`時間帯（${newStart}〜${newEnd}時）を追加しました`);
+}
+
+function updateTimeSlot(idx, field, val) {
+  const num = Number(val);
+  if (isNaN(num)) return;
+  const slot = state.timeSlots[idx];
+  slot[field] = num;
+  if (slot.end <= slot.start) {
+    slot.end = slot.start + 1;
+  }
+  saveState();
+  renderAll();
+}
+
+function deleteTimeSlot(idx) {
+  if (state.timeSlots.length <= 1) return;
+  const [removed] = state.timeSlots.splice(idx, 1);
+  state.positions.forEach(p => {
+    if (state.required[p.id]) delete state.required[p.id][removed.id];
+  });
+  saveState();
+  renderAll();
+  showToast('時間帯を削除しました');
 }
 
 /* ==================== シフト編集モーダル ==================== */
@@ -1904,7 +1865,6 @@ function openShiftModal(staffId, dateStr) {
     banner.style.display = 'none';
   }
 
-  // ポジション選択肢
   document.getElementById('editPosition').innerHTML = state.positions.map(p =>
     `<option value="${p.id}">${escapeHtml(p.name)}</option>`
   ).join('');
@@ -1914,17 +1874,41 @@ function openShiftModal(staffId, dateStr) {
   document.getElementById('editBreak').value = sh ? (sh.breakMin || 0) : 0;
   document.getElementById('editPosition').value = sh ? (sh.posId || st.posId) : st.posId;
 
-  // シフトプリセット
   document.getElementById('shiftPresetChips').innerHTML = state.shiftPresets.map(p =>
     `<button type="button" class="preset-chip" onclick="applyShiftPreset('${p.start}', '${p.end}')">${escapeHtml(p.label)} (${p.start}-${p.end})</button>`
   ).join('');
 
-  // 休憩プリセット
-  document.getElementById('breakPresetChips').innerHTML = state.breakPresets.map(m =>
-    `<button type="button" class="preset-chip" onclick="document.getElementById('editBreak').value=${m}">${m}分</button>`
-  ).join('');
-
+  renderInlineBreakPresets();
   openModal('shiftModal');
+}
+
+function renderInlineBreakPresets() {
+  document.getElementById('breakPresetChips').innerHTML = state.breakPresets.map((m, i) => `
+    <span class="preset-chip" onclick="document.getElementById('editBreak').value=${m}">
+      <span>${m}分</span>
+      <button type="button" class="chip-del-btn" title="削除" onclick="event.stopPropagation(); removeInlineBreakPreset(${i})">✕</button>
+    </span>
+  `).join('');
+}
+
+function addInlineBreakPreset() {
+  const input = document.getElementById('inlineBreakPresetInput');
+  const v = Number(input.value);
+  if (input.value === '' || isNaN(v) || v < 0) return;
+  if (!state.breakPresets.includes(v)) {
+    state.breakPresets.push(v);
+    state.breakPresets.sort((a, b) => a - b);
+    saveState();
+    renderInlineBreakPresets();
+    showToast(`休憩プリセット「${v}分」を追加しました`);
+  }
+  input.value = '';
+}
+
+function removeInlineBreakPreset(idx) {
+  state.breakPresets.splice(idx, 1);
+  saveState();
+  renderInlineBreakPresets();
 }
 
 function applyShiftPreset(start, end) {
@@ -1938,8 +1922,7 @@ function autoCalcBreak() {
   let e = timeToHours(document.getElementById('editEnd').value);
   if (e <= s) e += 24;
   const h = e - s;
-  const brk = h > 8 ? 60 : (h > 6 ? 45 : 0);
-  document.getElementById('editBreak').value = brk;
+  document.getElementById('editBreak').value = h > 8 ? 60 : (h > 6 ? 45 : 0);
 }
 
 function saveShiftEntry() {
@@ -1980,9 +1963,9 @@ function renderPresetModalLists() {
   `).join('');
 
   document.getElementById('breakPresetEditorList').innerHTML = state.breakPresets.map((m, i) => `
-    <span class="preset-chip" style="display:inline-flex; align-items:center; gap:5px;">
+    <span class="preset-chip">
       ${m}分
-      <button style="border:none; background:transparent; cursor:pointer; color:var(--danger); font-weight:700;" onclick="removeBreakPresetVal(${i})">✕</button>
+      <button class="chip-del-btn" onclick="removeBreakPresetVal(${i})">✕</button>
     </span>
   `).join('');
 }
@@ -1996,13 +1979,14 @@ function removeShiftPresetRow(i) {
   renderPresetModalLists();
 }
 function addBreakPresetVal() {
-  const v = Number(document.getElementById('newBreakPresetVal').value);
-  if (isNaN(v) || v < 0) return;
+  const input = document.getElementById('newBreakPresetVal');
+  const v = Number(input.value);
+  if (input.value === '' || isNaN(v) || v < 0) return;
   if (!state.breakPresets.includes(v)) {
     state.breakPresets.push(v);
     state.breakPresets.sort((a, b) => a - b);
   }
-  document.getElementById('newBreakPresetVal').value = '';
+  input.value = '';
   renderPresetModalLists();
 }
 function removeBreakPresetVal(i) {
@@ -2112,13 +2096,8 @@ function onStaffDragStart(e, idx) {
   e.currentTarget.classList.add('dragging');
   e.dataTransfer.effectAllowed = 'move';
 }
-function onStaffDragOver(e) {
-  e.preventDefault();
-  e.currentTarget.classList.add('drag-over');
-}
-function onStaffDragLeave(e) {
-  e.currentTarget.classList.remove('drag-over');
-}
+function onStaffDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function onStaffDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
 function onStaffDrop(e, targetIdx) {
   e.preventDefault();
   e.currentTarget.classList.remove('drag-over');
@@ -2150,7 +2129,7 @@ function addPosition() {
   const id = 'pos_' + Date.now();
   state.positions.push({ id, name, color });
   state.required[id] = {};
-  TIME_SLOTS.forEach(sl => { state.required[id][sl.id] = { weekday: 0, weekend: 0 }; });
+  state.timeSlots.forEach(sl => { state.required[id][sl.id] = { weekday: 0, weekend: 0 }; });
   document.getElementById('newPosName').value = '';
   saveState();
   renderAll();
@@ -2231,32 +2210,11 @@ function movePeriod(dir) {
   renderRequestsTab();
 }
 
-function goToday() {
-  baseDateStr = formatDate(new Date());
-  renderShiftTab();
-  renderRequestsTab();
-}
-
-function jumpToStaffing(dateStr) {
-  staffingDateStr = dateStr;
-  switchTab('staffing');
-}
-
-function setStaffingDate(val) {
-  if (!val) return;
-  staffingDateStr = val;
-  renderStaffingTab();
-}
-
-function moveStaffingDate(delta) {
-  staffingDateStr = addDays(staffingDateStr, delta);
-  renderStaffingTab();
-}
-
-function togglePmViewMode() {
-  pmViewMode = pmViewMode === 'time' ? 'pos' : 'time';
-  renderShiftTab();
-}
+function goToday() { baseDateStr = formatDate(new Date()); renderShiftTab(); renderRequestsTab(); }
+function jumpToStaffing(dateStr) { staffingDateStr = dateStr; switchTab('staffing'); }
+function setStaffingDate(val) { if (!val) return; staffingDateStr = val; renderStaffingTab(); }
+function moveStaffingDate(delta) { staffingDateStr = addDays(staffingDateStr, delta); renderStaffingTab(); }
+function togglePmViewMode() { pmViewMode = pmViewMode === 'time' ? 'pos' : 'time'; renderShiftTab(); }
 
 function updateDayMemo(d, val) {
   if (val.trim()) state.dayMemos[d] = val.trim();
@@ -2313,6 +2271,9 @@ function importJSON(e) {
     try {
       const parsed = JSON.parse(ev.target.result);
       if (!parsed.staff || !parsed.positions) throw new Error('invalid');
+      if (!Array.isArray(parsed.timeSlots) || parsed.timeSlots.length === 0) {
+        parsed.timeSlots = JSON.parse(JSON.stringify(DEFAULT_TIME_SLOTS));
+      }
       state = parsed;
       saveState();
       renderAll();
@@ -2349,7 +2310,6 @@ function renderAll() {
   renderSettingsTab();
 }
 
-// 初期化
 loadState();
 renderAll();
 </script>
