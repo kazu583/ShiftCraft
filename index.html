@@ -250,7 +250,7 @@
   thead .sticky-col { z-index: 20; background: var(--surface-2); }
   tfoot .sticky-col { z-index: 15; background: var(--surface-2); font-weight: 700; }
 
-  .day-col { min-width: 96px; }
+  .day-col { min-width: 112px; }
   .col-sat { background: var(--sat-bg) !important; }
   .col-sun { background: var(--sun-bg) !important; }
 
@@ -270,16 +270,47 @@
     background: #fff;
     outline: none;
   }
+
+  /* Sales Stepper (1,000円単位・カンマ表示) */
+  .sales-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .sales-step-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    width: 18px;
+    height: 22px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .sales-step-btn:hover { background: var(--primary-light); color: var(--primary); }
   .sales-input {
-    width: 78px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    width: 66px;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
     padding: 2px 4px;
     font-size: 11px;
     text-align: right;
-    font-weight: 600;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     background: #fff;
+    color: var(--text);
   }
+  .sales-input:focus { outline: none; background: var(--primary-light); }
 
   .date-header-btn {
     background: transparent;
@@ -422,17 +453,8 @@
   .form-control:focus { outline: none; border-color: var(--primary); }
 
   /* Slot Header Editor */
-  .slot-th-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
-  .slot-time-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-  }
+  .slot-th-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .slot-time-row { display: inline-flex; align-items: center; gap: 2px; }
   .slot-num-input {
     width: 44px;
     padding: 2px 3px;
@@ -529,7 +551,7 @@
   /* Print */
   @media print {
     @page { size: A4 landscape; margin: 8mm; }
-    header, .tabs-bar, .no-print, .sort-btns, .drag-handle { display: none !important; }
+    header, .tabs-bar, .no-print, .sort-btns, .drag-handle, .sales-step-btn { display: none !important; }
     body { background: #fff; font-size: 10px; }
     main { padding: 0; max-width: none; }
     .card { box-shadow: none; border: none; padding: 0; margin: 0; }
@@ -537,6 +559,8 @@
     .sticky-col { position: static; min-width: 120px; }
     .day-col { min-width: auto; }
     .shift-cell { height: auto; padding: 3px; }
+    .sales-stepper { border: none; }
+    .sales-input { border: none; width: auto; text-align: center; }
   }
 </style>
 </head>
@@ -597,7 +621,7 @@
 
       <div class="table-wrap" id="shiftTableWrap"></div>
       <div style="margin-top:8px; font-size:11px; color:var(--text-muted);" class="no-print">
-        ※ セルクリックでシフト編集／日付または下部「プラマイ」クリックで「2. 人員過不足」タブの該当日にジャンプ／左端「⋮⋮」ドラッグまたは▲▼でスタッフ並び替え
+        ※ セルクリックでシフト編集／日付または下部「プラマイ」クリックで「2. 人員過不足」タブの該当日にジャンプ／売上目標は「− / +」または上下矢印キーで1,000円単位で調整可能
       </div>
     </div>
   </section>
@@ -1130,7 +1154,7 @@ function getRequiredCount(posId, slotId, dateStr) {
 function getAssignedCount(dateStr, posId, slot) {
   let count = 0;
   const slotDur = Math.max(0.5, slot.end - slot.start);
-  const threshold = Math.min(1, slotDur * 0.5); // スロットの半分以上または1時間以上重複でカウント
+  const threshold = Math.min(1, slotDur * 0.5);
   state.staff.forEach(st => {
     const sh = state.shifts[`${st.id}_${dateStr}`];
     if (!sh) return;
@@ -1274,13 +1298,22 @@ function renderShiftTab() {
   });
   html += `<th style="background:var(--surface-2);">時間</th></tr>`;
 
-  // 売上目標行
+  // 売上目標行（1,000円単位・カンマ区切り）
   html += `<tr class="hide-in-dist"><th class="sticky-col" style="font-size:11px;">日別 売上目標（円）</th>`;
   dates.forEach(d => {
     const dow = parseDate(d).getDay();
     const cls = dow === 6 ? 'col-sat' : (dow === 0 ? 'col-sun' : '');
-    html += `<th class="day-col ${cls}" style="padding:4px;">
-      <input type="number" class="sales-input" value="${state.sales[d] || 0}" step="5000" onchange="updateDaySales('${d}', this.value)">
+    const salesNum = Number(state.sales[d]) || 0;
+    html += `<th class="day-col ${cls}" style="padding:4px 3px;">
+      <div class="sales-stepper">
+        <button type="button" class="sales-step-btn no-print" onclick="stepDaySales('${d}', -1000)" title="-1,000円">−</button>
+        <input type="text" inputmode="numeric" class="sales-input"
+          value="${salesNum.toLocaleString()}"
+          onfocus="onSalesFocus(this, '${d}')"
+          onblur="updateDaySales('${d}', this.value)"
+          onkeydown="onSalesKeyDown(event, '${d}', this)">
+        <button type="button" class="sales-step-btn no-print" onclick="stepDaySales('${d}', 1000)" title="+1,000円">+</button>
+      </div>
     </th>`;
   });
   html += `<th style="background:var(--surface-2); font-size:11px;">¥${totalSales.toLocaleString()}</th></tr>`;
@@ -1394,6 +1427,44 @@ function renderShiftTab() {
   document.getElementById('shiftTableWrap').innerHTML = html;
 }
 
+/* ==================== 売上目標入力（1,000円単位＆カンマ制御） ==================== */
+function parseSalesNumber(val) {
+  const normalized = String(val || '')
+    .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+    .replace(/[^0-9]/g, '');
+  return Math.max(0, Number(normalized) || 0);
+}
+
+function onSalesFocus(el, d) {
+  el.value = String(Number(state.sales[d]) || 0);
+  el.select();
+}
+
+function onSalesKeyDown(e, d, el) {
+  if (e.key === 'Enter') {
+    el.blur();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    stepDaySales(d, 1000);
+  } else if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    stepDaySales(d, -1000);
+  }
+}
+
+function stepDaySales(d, delta) {
+  const cur = Number(state.sales[d]) || 0;
+  state.sales[d] = Math.max(0, cur + delta);
+  saveState();
+  renderShiftTab();
+}
+
+function updateDaySales(d, val) {
+  state.sales[d] = parseSalesNumber(val);
+  saveState();
+  renderShiftTab();
+}
+
 /* ==================== TAB 2: 人員過不足レンダリング ==================== */
 function renderStaffingTab() {
   document.getElementById('staffingDateInput').value = staffingDateStr;
@@ -1427,7 +1498,6 @@ function renderStaffingTab() {
     </div>
   `;
 
-  // ポジション別・時間帯別マトリクス
   let mHtml = `<table class="data-table"><thead><tr><th>ポジション</th>`;
   state.timeSlots.forEach(sl => { mHtml += `<th style="text-align:center;">${formatSlotLabel(sl)}</th>`; });
   mHtml += `</tr></thead><tbody>`;
@@ -1450,7 +1520,6 @@ function renderStaffingTab() {
   mHtml += `</tbody></table>`;
   document.getElementById('staffingMatrixWrap').innerHTML = mHtml;
 
-  // ガントチャート
   const hours = [];
   for (let h = 10; h <= 23; h++) hours.push(h);
 
@@ -1720,7 +1789,6 @@ function renderMonthly() {
 
 /* ==================== TAB 5: スタッフ・設定レンダリング ==================== */
 function renderSettingsTab() {
-  // スタッフ一覧
   let sHtml = `<table class="data-table"><thead><tr><th style="width:65px;">順序</th><th>氏名</th><th>ポジション</th><th>給与設定</th><th>交通費設定</th><th style="width:120px;">操作</th></tr></thead><tbody>`;
   state.staff.forEach((st, idx) => {
     const pos = getPosition(st.posId);
@@ -1757,7 +1825,6 @@ function renderSettingsTab() {
   sHtml += `</tbody></table>`;
   document.getElementById('staffListWrap').innerHTML = sHtml;
 
-  // ポジション一覧
   document.getElementById('positionListWrap').innerHTML = state.positions.map(p => `
     <div style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:20px; background:${p.color}15; border:1px solid ${p.color}55;">
       <span style="width:10px; height:10px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
@@ -1766,7 +1833,6 @@ function renderSettingsTab() {
     </div>
   `).join('');
 
-  // 必要人数テーブル（時間帯の開始・終了を編集＆削除可能）
   let rHtml = `<table class="data-table"><thead><tr><th>ポジション</th><th>区分</th>`;
   state.timeSlots.forEach((sl, idx) => {
     rHtml += `<th style="text-align:center; min-width:125px;">
@@ -1801,7 +1867,6 @@ function renderSettingsTab() {
   rHtml += `</tbody></table>`;
   document.getElementById('requiredTableWrap').innerHTML = rHtml;
 
-  // 店舗基本設定
   document.getElementById('cfgTargetRate').value = state.config.targetRate;
   document.getElementById('cfgEmpWorkDays').value = state.config.empWorkDays;
   document.getElementById('cfgLateRate').value = state.config.lateRate;
@@ -1829,9 +1894,7 @@ function updateTimeSlot(idx, field, val) {
   if (isNaN(num)) return;
   const slot = state.timeSlots[idx];
   slot[field] = num;
-  if (slot.end <= slot.start) {
-    slot.end = slot.start + 1;
-  }
+  if (slot.end <= slot.start) slot.end = slot.start + 1;
   saveState();
   renderAll();
 }
@@ -2220,12 +2283,6 @@ function updateDayMemo(d, val) {
   if (val.trim()) state.dayMemos[d] = val.trim();
   else delete state.dayMemos[d];
   saveState();
-}
-
-function updateDaySales(d, val) {
-  state.sales[d] = Math.max(0, Number(val) || 0);
-  saveState();
-  renderShiftTab();
 }
 
 function toggleDistributeMode() {
