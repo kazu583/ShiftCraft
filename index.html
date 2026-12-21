@@ -41,6 +41,92 @@
     color: var(--text);
     font-size: 13px;
     line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* シリーズ共通ナビ（上部バー） */
+  .series-top-bar {
+    background: #0f172a;
+    color: #cbd5e1;
+    border-bottom: 1px solid #1e293b;
+    padding: 6px 18px;
+    font-size: 11.5px;
+  }
+  .series-top-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .series-title {
+    font-weight: 700;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .series-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .series-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #cbd5e1;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .series-link:hover {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #334155;
+  }
+  .series-link.current {
+    background: var(--primary);
+    color: #ffffff;
+    font-weight: 800;
+    cursor: default;
+  }
+  .series-link-sub {
+    font-size: 10px;
+    opacity: 0.8;
+    font-weight: 500;
+  }
+
+  /* シリーズ共通フッター */
+  .series-footer {
+    background: #0f172a;
+    color: #94a3b8;
+    border-top: 1px solid #1e293b;
+    padding: 14px 18px;
+    margin-top: auto;
+    font-size: 11.5px;
+  }
+  .series-footer-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .series-footer .series-link.current {
+    background: rgba(37, 99, 235, 0.25);
+    color: #93c5fd;
+    border: 1px solid rgba(59, 130, 246, 0.45);
   }
 
   /* Header */
@@ -136,7 +222,7 @@
   .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
   /* Main Container */
-  main { max-width: 1600px; margin: 0 auto; padding: 16px 18px 40px; }
+  main { width: 100%; max-width: 1600px; margin: 0 auto; padding: 16px 18px 40px; flex: 1; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
@@ -552,7 +638,7 @@
   @media print {
     @page { size: A4 landscape; margin: 8mm; }
     header, .tabs-bar, .no-print, .sort-btns, .drag-handle, .sales-step-btn { display: none !important; }
-    body { background: #fff; font-size: 10px; }
+    body { background: #fff; font-size: 10px; display: block; }
     main { padding: 0; max-width: none; }
     .card { box-shadow: none; border: none; padding: 0; margin: 0; }
     .table-wrap { overflow: visible; border: 1px solid #94a3b8; }
@@ -568,6 +654,16 @@
 </style>
 </head>
 <body>
+
+<!-- ==================== シリーズ共通ツール切り替えナビ（印刷＆配布モード非表示） ==================== -->
+<div class="series-top-bar no-print hide-in-dist">
+  <div class="series-top-inner">
+    <div class="series-title">
+      <span>飲食店向け経営ツールシリーズ</span>
+    </div>
+    <nav id="seriesTopNav" class="series-nav" aria-label="シリーズツール切り替え"></nav>
+  </div>
+</div>
 
 <header>
   <div class="brand">
@@ -750,6 +846,18 @@
   </section>
 </main>
 
+<!-- ==================== シリーズ共通フッター（印刷＆配布モード非表示） ==================== -->
+<footer class="series-footer no-print hide-in-dist">
+  <div class="series-footer-inner">
+    <div>
+      <strong style="color:#fff;">飲食店向け経営ツールシリーズ</strong>
+      <span style="margin:0 6px; color:#475569;">|</span>
+      <span>同ブラウザ内で ProfitCraft へ日別売上目標・人件費を自動連携（localStorage共有）</span>
+    </div>
+    <div id="seriesFooterNav" class="series-nav"></div>
+  </div>
+</footer>
+
 <!-- ==================== MODAL: シフト編集 ==================== -->
 <div class="modal-backdrop" id="shiftModal">
   <div class="modal">
@@ -921,7 +1029,30 @@
 <div class="toast" id="toast"></div>
 
 <script>
+// ==================== シリーズ共通ナビ URL設定 ====================
+const SERIES_TOOLS = [
+  { id: 'chefcost',    name: 'ChefCost AI',  label: '原価・レシピ',   url: 'https://kazu583.github.io/ChefCost-AI/',      current: false },
+  { id: 'menucraft',   name: 'MenuCraft AI', label: 'メニュー表',     url: 'https://kazu583.github.io/MenuCraft-AI-PRO/', current: false },
+  { id: 'shiftcraft',  name: 'ShiftCraft',   label: 'シフト・人件費', url: 'https://kazu583.github.io/ShiftCraft/',       current: true  },
+  { id: 'profitcraft', name: 'ProfitCraft',  label: '予算・売上管理', url: 'https://kazu583.github.io/ProfitCraft/',      current: false }
+];
+
+function renderSeriesNavigation() {
+  const buildLinks = () => SERIES_TOOLS.map(t => {
+    if (t.current) {
+      return `<span class="series-link current">${escapeHtml(t.name)} <span class="series-link-sub">(${escapeHtml(t.label)})</span></span>`;
+    }
+    return `<a href="${escapeHtml(t.url)}" class="series-link">${escapeHtml(t.name)} <span class="series-link-sub">(${escapeHtml(t.label)})</span></a>`;
+  }).join('');
+
+  const topNav = document.getElementById('seriesTopNav');
+  const footerNav = document.getElementById('seriesFooterNav');
+  if (topNav) topNav.innerHTML = buildLinks();
+  if (footerNav) footerNav.innerHTML = buildLinks();
+}
+
 const STORAGE_KEY = 'shiftcraft_v4_data';
+const SYNC_KEY = 'shiftcraft_profit_sync_v1';
 const DAYS_JP = ['日', '月', '火', '水', '木', '金', '土'];
 
 const DEFAULT_TIME_SLOTS = [
@@ -1053,6 +1184,66 @@ function createDefaultState() {
   };
 }
 
+/* ==================== ProfitCraft連携用スナップショット生成 ==================== */
+function buildProfitSyncSnapshot() {
+  const dateSet = new Set(Object.keys(state.sales || {}));
+  Object.keys(state.shifts || {}).forEach(k => {
+    const idx = k.lastIndexOf('_');
+    if (idx > 0) dateSet.add(k.slice(idx + 1));
+  });
+
+  const daily = {};
+  Array.from(dateSet).sort().forEach(d => {
+    let partLaborCost = 0;
+    let empDailyLaborCost = 0;
+    let totalHours = 0;
+
+    state.staff.forEach(st => {
+      const sh = state.shifts[`${st.id}_${d}`];
+      if (!sh) return;
+      const m = calcShiftMetrics(sh, st);
+      totalHours += m.workHours;
+      if (st.type === 'emp') empDailyLaborCost += m.cost;
+      else partLaborCost += m.cost;
+    });
+
+    daily[d] = {
+      salesTarget: Number(state.sales[d]) || 0,
+      partLaborCost,
+      empDailyLaborCost,
+      totalLaborCost: partLaborCost + empDailyLaborCost,
+      totalHours: Number(totalHours.toFixed(2))
+    };
+  });
+
+  const empList = state.staff.filter(s => s.type === 'emp').map(s => ({
+    id: s.id,
+    name: s.name,
+    monthly: Number(s.monthly) || 0,
+    transMonthly: Number(s.transMonthly) || 0,
+    transDailyCalc: !!s.transDailyCalc
+  }));
+  const totalMonthlySalary = empList.reduce((sum, s) => sum + s.monthly, 0);
+  const totalMonthlyTrans = empList.reduce((sum, s) => sum + s.transMonthly, 0);
+
+  return {
+    updatedAt: new Date().toISOString(),
+    config: {
+      targetRate: Number(state.config.targetRate) || 28,
+      empWorkDays: Number(state.config.empWorkDays) || 22,
+      lateRate: Number(state.config.lateRate) || 25
+    },
+    daily,
+    employees: {
+      count: empList.length,
+      totalMonthlySalary,
+      totalMonthlyTrans,
+      totalMonthlyCost: totalMonthlySalary + totalMonthlyTrans,
+      list: empList
+    }
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1060,6 +1251,9 @@ function loadState() {
       state = JSON.parse(raw);
       if (!Array.isArray(state.timeSlots) || state.timeSlots.length === 0) {
         state.timeSlots = JSON.parse(JSON.stringify(DEFAULT_TIME_SLOTS));
+      }
+      if (!localStorage.getItem(SYNC_KEY)) {
+        saveState();
       }
       return;
     }
@@ -1070,6 +1264,9 @@ function loadState() {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(SYNC_KEY, JSON.stringify(buildProfitSyncSnapshot()));
+  } catch (e) {}
 }
 
 function showToast(msg) {
@@ -2316,7 +2513,8 @@ function copyLineText() {
 }
 
 function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const payload = Object.assign({}, state, { profitSync: buildProfitSyncSnapshot() });
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `shiftcraft_backup_${formatDate(new Date())}.json`;
@@ -2370,6 +2568,7 @@ function renderAll() {
   renderSettingsTab();
 }
 
+renderSeriesNavigation();
 loadState();
 renderAll();
 </script>
